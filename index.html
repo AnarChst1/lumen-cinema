@@ -779,11 +779,10 @@
           return all.concat(group.branches);
         }, []);
       }
-      var PLATFORMS = ["2D", "3D", "IMAX", "VIP"];
+      var PLATFORMS = ["2D", "3D", "IMAX", "VIP", "4DX"];
       var ROWS = "ABCDEFGH".split("");
       var LEFT = 6;
       var RIGHT = 6;
-      var CYCLE = 28;
       var scheduleCache = {};
       var memoryStore = {};
       var guestMemory = {
@@ -1280,7 +1279,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
 
       var initialSession = load("lc_sb", null);
-      var cachedLive = load("lc_cinema_live_v8", null);
+      var cachedLive = load("lc_cinema_live_v9", null);
 
       var state = {
         lang: initialLang,
@@ -1332,44 +1331,64 @@
         return film.d || "";
       }
 
-      function normalizeLangLabel(raw, idx) {
+      function normalizeLangCode(raw) {
+        var c = String(raw || "").trim().toUpperCase();
+        if (!c) return "";
+        if (c === "AZE" || c === "AZ" || c === "AZERBAIJANI") return "AZ";
+        if (c === "RU" || c === "RUS" || c === "RUSSIAN") return "RU";
+        if (c === "EN" || c === "ENG" || c === "ENGLISH") return "EN";
+        if (c === "TR" || c === "TUR" || c === "TURKISH") return "TR";
+        return /^[A-Z]{2}$/.test(c) ? c : "";
+      }
+
+      function normalizeLangLabel(raw) {
         var dubWord = t("dubSuffix");
         var subWord = t("subSuffix");
         var s = String(raw || "").trim();
-        if (!s || s === "Not listed") return "Not listed";
+        if (!s || /^not listed$/i.test(s)) return "Not listed";
 
-        var subMatch = s.match(/([A-Za-z]{2})(?:\s*\(\s*([A-Za-z]{2})\s*sub\s*\)|\s+sub)/i);
-        if (subMatch) {
-          var mainCode = subMatch[1].toUpperCase();
-          var subCode = subMatch[2] ? subMatch[2].toUpperCase() : "";
-          return subCode ? (mainCode + " (" + subCode + " " + subWord + ")") : (mainCode + " " + subWord);
+        var subWithCode = s.match(/^(AZE|AZ|RU|EN|TR)\s*\(\s*(AZE|AZ|RU|EN|TR)\s*(?:sub|altyazı|субтитры)?\s*\)$/i);
+        if (subWithCode) {
+          var mainC = normalizeLangCode(subWithCode[1]);
+          var subC = normalizeLangCode(subWithCode[2]);
+          return mainC ? (subC && subC !== mainC ? (mainC + " (" + subC + " " + subWord + ")") : (mainC + " " + subWord)) : s;
         }
 
-        if (/sub/i.test(s)) {
-          var codeBeforeSub = s.match(/([A-Za-z]{2})/i);
-          return (codeBeforeSub ? codeBeforeSub[1].toUpperCase() : "EN") + " " + subWord;
+        if (/\b(?:sub|altyazı|субтитры)\b/i.test(s)) {
+          var codeMatch = s.match(/\b(AZE|AZ|RU|EN|TR)\b/i);
+          return (codeMatch ? normalizeLangCode(codeMatch[1]) : "EN") + " " + subWord;
         }
 
-        var dubMatch = s.match(/([A-Za-z]{2})(?:\s*\(\s*([A-Za-z]{2})\s*dub\s*\)|\s+dub)?/i);
-        if (dubMatch) {
-          return dubMatch[1].toUpperCase() + " " + dubWord;
+        var directCode = s.match(/^(AZE|AZ|RU|EN|TR)(?:\s+(?:dub|dublyaj|дубляж))?$/i);
+        if (directCode) {
+          return normalizeLangCode(directCode[1]) + " " + dubWord;
         }
 
-        return s + " " + dubWord;
+        var anyCode = s.match(/\b(AZE|AZ|RU|EN|TR)\b/i);
+        if (anyCode) {
+          return normalizeLangCode(anyCode[1]) + " " + dubWord;
+        }
+
+        return s;
       }
 
       function normalizePlatform(rawFormat, rawHall) {
         var combined = (String(rawFormat || "") + " " + String(rawHall || "")).toLowerCase();
-        if (/vip|platinum/.test(combined)) return "VIP";
-        if (/imax/.test(combined)) return "IMAX";
-        if (/3d/.test(combined)) return "3D";
-        if (/2d/.test(combined)) return "2D";
+        if (/\bvip\b|platinum/.test(combined)) return "VIP";
+        if (/\bimax\b/.test(combined)) return "IMAX";
+        if (/\b4dx\b/.test(combined)) return "4DX";
+        if (/_?3d\b/.test(combined)) return "3D";
+        if (/_?2d\b/.test(combined)) return "2D";
         return "Not listed";
       }
 
       function sanitizeHallForBranch(branchName, rawHall, rawFormat) {
         var hall = String(rawHall || "").replace(/\s+/g, " ").trim();
-        return hall || "Hall not listed";
+        if (!hall || /^regular$/i.test(hall)) {
+          var plat = normalizePlatform(rawFormat, hall);
+          return plat !== "Not listed" ? (plat + " Hall") : "Hall not listed";
+        }
+        return hall;
       }
 
       function calculateTierPrice(hallName, formatName, timeStr, explicitPrice) {
@@ -1643,20 +1662,6 @@
         };
       }
 
-      function dayNumber(offset) {
-        var d = new Date();
-        return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate() + offset) / 86400000);
-      }
-
-      function toMinutes(timeStr) {
-        var parts = String(timeStr).split(":");
-        return (+parts[0]) * 60 + (+parts[1] || 0);
-      }
-
-      function toTimeString(mins) {
-        return ("0" + Math.floor(mins / 60)).slice(-2) + ":" + ("0" + (mins % 60)).slice(-2);
-      }
-
       function seededRandom(seed) {
         var x = Math.sin(seed) * 10000;
         return x - Math.floor(x);
@@ -1676,9 +1681,9 @@
 
       function getFilmLanguages(film) {
         var langs = [];
-        (film.slots || []).forEach(function (sl, i) {
-          var norm = normalizeLangLabel(sl.lang, i);
-          if (norm && langs.indexOf(norm) < 0) langs.push(norm);
+        (film.slots || []).forEach(function (sl) {
+          var norm = normalizeLangLabel(sl.lang);
+          if (norm && norm !== "Not listed" && langs.indexOf(norm) < 0) langs.push(norm);
         });
         if (!langs.length) return ["Not listed"];
         return langs;
@@ -1688,7 +1693,7 @@
         var plats = [];
         (film.slots || []).forEach(function (sl) {
           var p = normalizePlatform(sl.format, sl.hall);
-          if (p && plats.indexOf(p) < 0) plats.push(p);
+          if (p && p !== "Not listed" && plats.indexOf(p) < 0) plats.push(p);
         });
         if (!plats.length) return ["Not listed"];
         return plats;
@@ -1728,25 +1733,29 @@
       function normalizeFilm(raw, idx) {
         var title = String(raw.title || raw.t || "Untitled").trim();
         var pal = PALETTES[idx % PALETTES.length];
-        var slots = (raw.slots || []).map(function (sl, sIdx) {
+        var slots = (raw.slots || []).map(function (sl) {
           var rawBranch = sl.branch || "";
           var branch = rawBranch;
           var cinema = sl.cinema || getCinemaForBranch(branch);
           var plat = normalizePlatform(sl.format, sl.hall);
-          var hall = sanitizeHallForBranch(branch, sl.hall, plat);
+          var hall = sanitizeHallForBranch(branch, sl.hall, sl.format);
           var time = sl.time || "";
-          var computedPrice = typeof sl.price === "number" && sl.price > 0 ? sl.price : null;
+          var computedPrice = typeof sl.price === "number" && !isNaN(sl.price) && sl.price > 0 ? sl.price : null;
           return {
             time: time,
             date: sl.date || dayInfo(0).key,
             hall: hall,
             branch: branch,
             cinema: cinema,
-            format: sl.format || "Not listed",
+            format: plat !== "Not listed" ? plat : (sl.format || "Not listed"),
             lang: sl.lang || "Not listed",
             price: computedPrice
           };
         });
+
+        var minPrice = slots.reduce(function (min, x) {
+          return typeof x.price === "number" && x.price > 0 ? Math.min(min, x.price) : min;
+        }, Infinity);
 
         return {
           id: raw.id || ("baku-" + slugify(title)),
@@ -1759,11 +1768,7 @@
           r: raw.rating || "12+",
           a: raw.a || pal[0],
           b: raw.b || pal[1],
-          p: slots.reduce(function (min, x) {
-            return typeof x.price === "number" && x.price > 0 ? Math.min(min, x.price) : min;
-          }, Infinity) === Infinity ? 0 : slots.reduce(function (min, x) {
-            return typeof x.price === "number" && x.price > 0 ? Math.min(min, x.price) : min;
-          }, Infinity),
+          p: minPrice === Infinity ? 0 : minPrice,
           d: raw.synopsis || "",
           d_az: raw.d_az || "",
           d_ru: raw.d_ru || "",
@@ -1793,6 +1798,193 @@
         catch (e) { return resolveParkUrl(src); }
       }
 
+      function detectLangFromRow(row, fallbackText) {
+        var srcBlob = "";
+        if (row && row.querySelectorAll) {
+          row.querySelectorAll("img").forEach(function (im) {
+            srcBlob += " " + (im.getAttribute("src") || "") + " " + (im.getAttribute("alt") || "");
+          });
+        }
+        var rowText = ((row && row.textContent) || "") + " " + (fallbackText || "");
+
+        var lang = "";
+        if (/ru[-_]?flag|russian|\bru\b/i.test(srcBlob)) lang = "RU";
+        else if (/az[-_]?flag|azeri|azerbaijani|\baz\b|\baze\b/i.test(srcBlob)) lang = "AZ";
+        else if (/en[-_]?flag|english|\ben\b/i.test(srcBlob)) lang = "EN";
+        else if (/tr[-_]?flag|turkish|\btr\b/i.test(srcBlob)) lang = "TR";
+
+        if (!lang) {
+          var m = rowText.match(/\b(AZE|AZ|RU|EN|TR)\b/i);
+          if (m) lang = normalizeLangCode(m[1]);
+        }
+        if (!lang) return "Not listed";
+
+        var subMatch = rowText.match(/(?:subtitles?|sub)\s*[:\-]?\s*(AZE|AZ|RU|EN|TR)\b/i) ||
+                         rowText.match(/\b(AZE|AZ|RU|EN|TR)\s*sub\b/i);
+        var subCode = subMatch ? normalizeLangCode(subMatch[1]) : "";
+        if (subCode && subCode !== lang) return lang + " (" + subCode + " sub)";
+        if (/\bsub\b/i.test(rowText)) return lang + " sub";
+        return lang;
+      }
+
+      function detectFormatFromText(text, hallText) {
+        var blob = String(text || "") + " " + String(hallText || "");
+        if (/\bvip\b/i.test(blob)) return "VIP";
+        if (/\bimax\b/i.test(blob)) return "IMAX";
+        if (/\b4dx\b/i.test(blob)) return "4DX";
+        if (/_?3d\b/i.test(blob)) return "3D";
+        if (/_?2d\b/i.test(blob)) return "2D";
+        return "Not listed";
+      }
+
+      function extractNextFlightChunks(htmlText) {
+        var chunks = [];
+        var re = /self\.__next_f\.push\(\[1,("(?:\\.|[^"\\])*")\]\)/g;
+        var match;
+        while ((match = re.exec(htmlText)) !== null) {
+          try {
+            var decoded = JSON.parse(match[1]);
+            if (typeof decoded === "string") chunks.push(decoded);
+          } catch (e) {}
+        }
+        return chunks;
+      }
+
+      function extractAdultOnlinePrice(obj) {
+        var pools = [
+          obj && obj.ticketTypes,
+          obj && obj.tariffs,
+          obj && obj.prices,
+          obj && obj.pricing,
+          obj && obj.sessionPrices
+        ];
+        for (var p = 0; p < pools.length; p++) {
+          var arr = pools[p];
+          if (!Array.isArray(arr)) continue;
+          for (var i = 0; i < arr.length; i++) {
+            var item = arr[i];
+            if (!item || typeof item !== "object") continue;
+            var dType = String(item.discountType || item.type || "").toUpperCase();
+            var title = String(item.title || item.name || "").toLowerCase();
+            var val = Number(item.discountValue != null ? item.discountValue : (item.price != null ? item.price : item.amount));
+            if ((dType === "ADULT" || /взросл|adult/.test(title)) && !isNaN(val) && val > 0) {
+              return val;
+            }
+          }
+          for (var j = 0; j < arr.length; j++) {
+            var fallbackItem = arr[j];
+            if (!fallbackItem || typeof fallbackItem !== "object") continue;
+            var v2 = Number(fallbackItem.discountValue != null ? fallbackItem.discountValue : (fallbackItem.price != null ? fallbackItem.price : fallbackItem.amount));
+            if (!isNaN(v2) && v2 > 0) return v2;
+          }
+        }
+        var direct = Number(obj && (obj.price || obj.ticketPrice || obj.minPrice || obj.amount));
+        return (!isNaN(direct) && direct > 0) ? direct : null;
+      }
+
+      function parseNextFlightSessions(htmlText, defaultBranch, defaultCinema, sourceUrl, upsertMovie) {
+        var chunks = extractNextFlightChunks(htmlText);
+        if (!chunks.length) return;
+        var joined = chunks.join("\n");
+
+        var idx = 0;
+        while (idx < joined.length) {
+          var mPos = joined.indexOf('"movie":', idx);
+          if (mPos === -1) break;
+
+          var start = -1;
+          var depth = 0;
+          for (var i = mPos; i >= 0; i--) {
+            var ch = joined[i];
+            if (ch === "}") depth++;
+            else if (ch === "{") {
+              if (depth === 0) { start = i; break; }
+              depth--;
+            }
+          }
+          if (start === -1) { idx = mPos + 8; continue; }
+
+          var end = -1;
+          var brace = 0;
+          var inStr = false;
+          var escCh = false;
+          for (var j = start; j < joined.length; j++) {
+            var c = joined[j];
+            if (escCh) { escCh = false; continue; }
+            if (c === "\\" && inStr) { escCh = true; continue; }
+            if (c === '"') { inStr = !inStr; continue; }
+            if (inStr) continue;
+            if (c === "{") brace++;
+            else if (c === "}") {
+              brace--;
+              if (brace === 0) { end = j; break; }
+            }
+          }
+
+          if (end !== -1) {
+            var objStr = joined.slice(start, end + 1);
+            try {
+              var obj = JSON.parse(objStr);
+              var mv = obj && obj.movie && typeof obj.movie === "object" ? obj.movie : null;
+              var movieTitle = mv && (mv.name || mv.title || mv.movieName);
+              if (movieTitle && (obj.type || obj.language || obj.hallType || obj.time || obj.startTime || obj.date || obj.calendarDate)) {
+                var rawTime = String(obj.time || obj.startTime || obj.hour || "");
+                var tm = rawTime.match(/(\d{2}:\d{2})/);
+                var tStr = tm ? tm[1] : "";
+                var dateMatch = String(obj.date || obj.calendarDate || obj.dateOfDay || "").match(/(\d{4}-\d{2}-\d{2})/);
+                var slotDate = dateMatch ? dateMatch[1] : dayInfo(0).key;
+                var brName = defaultBranch || obj.cinemaTitle || obj.branch || obj.cinema || "";
+                var cinemaName = defaultCinema || getCinemaForBranch(brName);
+                var rawFmt = obj.type || obj.format || "";
+                var rawHall = obj.hallTitle || obj.hallName || obj.hall || obj.hallType || "";
+                var detFmt = detectFormatFromText(rawFmt, rawHall + " " + (obj.hallType || ""));
+                var plat = detFmt !== "Not listed" ? detFmt : (rawFmt ? normalizePlatform(rawFmt, rawHall) : "Not listed");
+                var hName = sanitizeHallForBranch(brName, rawHall, rawFmt);
+
+                var langCode = normalizeLangCode(obj.language || obj.lang);
+                var subCode = normalizeLangCode(obj.subtitle || obj.subtitles);
+                var langLabel = "Not listed";
+                if (langCode) {
+                  langLabel = (subCode && subCode !== langCode)
+                    ? (langCode + " (" + subCode + " sub)")
+                    : (langCode + " dub");
+                } else if (subCode) {
+                  langLabel = subCode + " sub";
+                }
+
+                var priceVal = extractAdultOnlinePrice(obj);
+                var posterRaw = mv.posterUrl || mv.poster || mv.image || mv.cover || mv.imageUrl || "";
+                var ageRaw = mv.ageLimit || mv.age || "";
+                var genresArr = Array.isArray(mv.genres)
+                  ? mv.genres.map(function (g) { return typeof g === "string" ? g : (g && (g.name || g.title) || ""); }).filter(Boolean)
+                  : [];
+
+                upsertMovie(movieTitle, {
+                  rating: ageRaw ? (String(ageRaw).indexOf("+") > -1 ? String(ageRaw) : (ageRaw + "+")) : "",
+                  parkPoster: typeof posterRaw === "string" && posterRaw ? resolveSourceUrl(posterRaw, sourceUrl) : "",
+                  synopsis: typeof mv.description === "string" ? mv.description.trim() : "",
+                  genres: genresArr,
+                  runtime: typeof mv.duration === "number" && mv.duration > 0 ? (Math.floor(mv.duration / 60) + "h " + (mv.duration % 60) + "m") : "",
+                  slot: {
+                    date: slotDate,
+                    time: tStr,
+                    hall: hName,
+                    branch: brName,
+                    cinema: cinemaName,
+                    format: plat !== "Not listed" ? plat : (rawFmt || "Not listed"),
+                    lang: langLabel,
+                    price: calculateTierPrice(hName, plat, tStr, priceVal)
+                  }
+                });
+              }
+            } catch (e) {}
+            idx = end + 1;
+          } else {
+            idx = mPos + 8;
+          }
+        }
+      }
+
       function parseParkCinemaHtml(htmlText, defaultBranch, defaultCinema, sourceUrl) {
         if (!htmlText) return [];
         var doc = new DOMParser().parseFromString(htmlText, "text/html");
@@ -1811,6 +2003,7 @@
               genres: [],
               rating: "12+",
               parkPoster: "",
+              synopsis: "",
               slots: []
             };
             order.push(byTitle[key]);
@@ -1818,6 +2011,7 @@
           var m = byTitle[key];
           if (info.rating && m.rating === "12+") m.rating = info.rating;
           if (info.parkPoster && !m.parkPoster) m.parkPoster = info.parkPoster;
+          if (info.synopsis && !m.synopsis) m.synopsis = info.synopsis;
           if (info.genres && info.genres.length && !m.genres.length) m.genres = info.genres;
           if (info.runtime && !m.runtime) m.runtime = info.runtime;
           if (info.slot) {
@@ -1829,26 +2023,30 @@
           return m;
         }
 
+        parseNextFlightSessions(htmlText, defaultBranch, defaultCinema, sourceUrl, upsertMovie);
+
         var rows = doc.querySelectorAll("table tr, [class*='session'], [class*='seance'], [class*='schedule-row']");
         rows.forEach(function (row) {
           var txt = (row.textContent || "").replace(/\s+/g, " ").trim();
-          var timeMatch = txt.match(/([01]\d|2[0-3]):[0-5]\d/);
+          var timeMatch = txt.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
           if (!timeMatch) return;
 
           var link = row.querySelector('a[href*="/movie"], a[href*="/film"], td:nth-child(2) a, td:nth-child(2)');
           var movieTitle = link ? (link.textContent || "").replace(/\s+/g, " ").trim() : "";
           if (!movieTitle || /^\d{2}:\d{2}$/.test(movieTitle)) return;
 
-          var hallMatch = txt.match(/(Zal\s*[1-5]|VIP\s*Hall|VIP\s*Zal|IMAX)/i);
-          var fmtMatch = txt.match(/(IMAX|3D|2D|VIP)/i);
-          var langMatch = txt.match(/(AZ\s*sub|AZ\s*dub|RU\s*sub|RU\s*dub|EN\s*sub|EN\s*dub|TR\s*sub|TR\s*dub|AZ|RU|EN|TR)(\s*\((AZ|RU|EN)\s*sub\)|\s*sub)?/i);
-          var ageMatch = txt.match(/(0|6|12|16|18)\+/);
-          var priceMatch = txt.match(/(\d{1,2})\s*(AZN|₼)/i);
+          var hallMatch = txt.match(/\b(Zal\s*[1-5]|VIP\s*Hall|VIP\s*Zal|IMAX)\b/i);
+          var fmtMatch = txt.match(/\b(IMAX|3D|2D|VIP|4DX)\b/i);
+          var langMatch = txt.match(/\b(AZ\s*sub|AZ\s*dub|RU\s*sub|RU\s*dub|EN\s*sub|EN\s*dub|TR\s*sub|TR\s*dub|AZ|RU|EN|TR)(\s*\((AZ|RU|EN)\s*sub\)|\s*sub)?\b/i);
+          var ageMatch = txt.match(/\b(0|6|12|16|18)\+\b/);
+          var priceMatch = txt.match(/\b(\d{1,2})\s*(AZN|₼)\b/i);
           var imgEl = row.querySelector("img");
           var branchName = defaultBranch || "";
           var cinemaName = defaultCinema || getCinemaForBranch(branchName);
-          var plat = fmtMatch ? normalizePlatform(fmtMatch[0], hallMatch ? hallMatch[0] : "") : "Not listed";
+          var detectedFmt = detectFormatFromText((fmtMatch ? fmtMatch[0] : "") + " " + txt, hallMatch ? hallMatch[0] : "");
+          var plat = detectedFmt !== "Not listed" ? normalizePlatform(detectedFmt, hallMatch ? hallMatch[0] : "") : (fmtMatch ? normalizePlatform(fmtMatch[0], hallMatch ? hallMatch[0] : "") : "Not listed");
           var hallName = hallMatch ? sanitizeHallForBranch(branchName, hallMatch[0], plat) : "Hall not listed";
+          var detectedLang = detectLangFromRow(row, (langMatch ? langMatch[0] : "") + " " + txt);
 
           upsertMovie(movieTitle, {
             rating: ageMatch ? ageMatch[0] : "",
@@ -1858,9 +2056,9 @@
               branch: branchName,
               cinema: cinemaName,
               hall: hallName,
-              format: fmtMatch ? fmtMatch[0] : "Not listed",
-              lang: langMatch ? langMatch[0] : "Not listed",
-              price: calculateTierPrice(hallName, plat, timeMatch[0], priceMatch ? +priceMatch[1] : null)
+              format: detectedFmt !== "Not listed" ? detectedFmt : (fmtMatch ? fmtMatch[0] : "Not listed"),
+              lang: detectedLang !== "Not listed" ? detectedLang : (langMatch ? langMatch[0] : "Not listed"),
+              price: calculateTierPrice(hallName, plat, timeMatch[0], priceMatch ? +String(priceMatch[1]).replace(",", ".") : null)
             }
           });
         });
@@ -1886,24 +2084,31 @@
                     runtime: typeof node.duration === "number" ? (Math.floor(node.duration / 60) + "h " + (node.duration % 60) + "m") : (node.duration || "")
                   });
                   if (Array.isArray(rawSlots)) {
-                    rawSlots.forEach(function (s, i) {
+                    rawSlots.forEach(function (s) {
                       var tm = String(s.time || s.startTime || s.hour || "").match(/\d{2}:\d{2}/);
                       if (!tm) return;
                       var tStr = tm[0];
                       var brName = defaultBranch || s.branch || s.cinemaName || s.cinema || "";
                       var cinemaName = defaultCinema || getCinemaForBranch(brName);
-                      var rawFormat = s.format || s.type || "";
-                      var plat = rawFormat ? normalizePlatform(rawFormat, s.hallName || s.hall || "") : "Not listed";
-                      var hName = sanitizeHallForBranch(brName, s.hallName || s.hall || "", plat);
+                      var rawFormat = s.type || s.format || "";
+                      var rawHall = s.hallTitle || s.hallName || s.hall || s.hallType || "";
+                      var detectedJsonFmt = detectFormatFromText(rawFormat, rawHall + " " + (s.hallType || ""));
+                      var plat = detectedJsonFmt !== "Not listed" ? detectedJsonFmt : (rawFormat ? normalizePlatform(rawFormat, rawHall) : "Not listed");
+                      var hName = sanitizeHallForBranch(brName, rawHall, rawFormat);
+                      var baseLang = normalizeLangCode(s.language || s.lang);
+                      var subCode = normalizeLangCode(s.subtitle);
+                      var combinedLang = baseLang
+                        ? (subCode && subCode !== baseLang ? (baseLang + " (" + subCode + " sub)") : (baseLang + " dub"))
+                        : (subCode ? (subCode + " sub") : "Not listed");
                       upsertMovie(candTitle, {
                         slot: {
                           time: tStr,
                           hall: hName,
                           branch: brName,
                           cinema: cinemaName,
-                          format: rawFormat || "Not listed",
-                          lang: s.language || s.lang || "Not listed",
-                          price: calculateTierPrice(hName, plat, tStr, Number(s.price || s.amount) || null)
+                          format: detectedJsonFmt !== "Not listed" ? detectedJsonFmt : (rawFormat || "Not listed"),
+                          lang: combinedLang,
+                          price: calculateTierPrice(hName, plat, tStr, extractAdultOnlinePrice(s))
                         }
                       });
                     });
@@ -1916,54 +2121,7 @@
           }
         });
 
-        var anchors = doc.querySelectorAll('a[href*="/movie"], a[href*="/film"], [class*="movie-card"], [class*="film-card"]');
-        anchors.forEach(function (el) {
-          var heading = el.querySelector("h1, h2, h3, h4, [class*='title'], [class*='name']") || el;
-          var rawTitle = (heading.textContent || "").replace(/\s+/g, " ").trim();
-          if (!rawTitle || rawTitle.length < 2 || rawTitle.length > 75) return;
-
-          var card = el;
-          var cardText = (card.textContent || "");
-          var timeMatches = cardText.match(/([01]\d|2[0-3]):[0-5]\d/g) || [];
-          for (var depth = 0; depth < 4 && !timeMatches.length && card.parentElement; depth++) {
-            card = card.parentElement;
-            cardText = (card.textContent || "");
-            timeMatches = cardText.match(/([01]\d|2[0-3]):[0-5]\d/g) || [];
-            if (cardText.length > 1200) break;
-          }
-          var ageMatch = cardText.match(/(0|6|12|16|18)\+/);
-          var imgEl = card.querySelector("img") || el.querySelector("img");
-          var posterSrc = imgEl ? resolveSourceUrl(imgEl.getAttribute("src") || imgEl.getAttribute("data-src"), sourceUrl) : "";
-
-          upsertMovie(rawTitle, {
-            rating: ageMatch ? ageMatch[0] : "",
-            parkPoster: posterSrc
-          });
-
-          timeMatches.slice(0, 6).forEach(function (tm, i) {
-            var brName = defaultBranch || "";
-            var cinemaName = defaultCinema || getCinemaForBranch(brName);
-            var fmtMatch = cardText.match(/(IMAX|3D|2D|VIP|4DX)/i);
-            var langMatch = cardText.match(/(AZ|RU|EN|TR)(?:\s*(?:dub|sub))?/i);
-            var priceMatches = Array.from(cardText.matchAll(/(?:from\s*)?(\d+(?:[.,]\d+)?)\s*(?:AZN|₼)/gi));
-            var hallMatch = cardText.match(/(?:Hall|Zal)\s*\d+|VIP Hall|IMAX/i);
-            var plat = fmtMatch ? normalizePlatform(fmtMatch[0], "") : "Not listed";
-            var hName = hallMatch ? hallMatch[0] : "Hall not listed";
-            upsertMovie(rawTitle, {
-              slot: {
-                time: tm,
-                hall: hName,
-                branch: brName,
-                cinema: cinemaName,
-                format: fmtMatch ? fmtMatch[0] : "Not listed",
-                lang: langMatch ? langMatch[0] : "Not listed",
-                price: calculateTierPrice(hName, plat, tm, priceMatches[i] ? Number(priceMatches[i][1].replace(",", ".")) : null)
-              }
-            });
-          });
-        });
-
-        return order.slice(0, 28);
+        return order.slice(0, 40);
       }
 
       function parseKinoafishaHtml(htmlText, defaultBranch, defaultCinema, sourceUrl) {
@@ -1986,7 +2144,7 @@
           }
           return byTitle[key];
         }
-        function addItem(item, article, pageTitle, date) {
+        function addItem(item, pageTitle, date) {
           var movieLink = item.querySelector('a[href*="/baku/movies/"], a[href*="/movies/"]');
           var movieTitle = cleanText(movieLink);
           if (!movieTitle) movieTitle = pageTitle;
@@ -2006,21 +2164,23 @@
           sessionEls.forEach(function (session) {
             var timeEl = session.querySelector(".session_time");
             var timeText = cleanText(timeEl) || cleanText(session);
-            var timeMatch = timeText.match(/(?:[01]?\d|2[0-3]):[0-5]\d/);
+            var timeMatch = timeText.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/);
             if (!timeMatch) return;
             var priceEl = session.querySelector(".session_price");
             var priceText = cleanText(priceEl) || cleanText(session);
             var priceMatch = priceText.match(/(?:from\s*)?(\d+(?:[.,]\d+)?)\s*(?:₼|AZN)/i);
             var price = priceMatch ? Number(priceMatch[1].replace(",", ".")) : null;
+            var detFmt = detectFormatFromText(formatText, "");
+            var detLang = detectLangFromRow(session, formatText);
             var slot = {
               date: date || dayInfo(0).key,
               time: timeMatch[0],
               branch: branch,
               cinema: cinema,
               hall: "Hall not listed",
-              format: formatText,
-              lang: formatText,
-              price: calculateTierPrice("", normalizePlatform(formatText, ""), timeMatch[0], price)
+              format: detFmt,
+              lang: detLang,
+              price: calculateTierPrice("", normalizePlatform(detFmt, ""), timeMatch[0], price)
             };
             var duplicate = film.slots.some(function (existing) {
               return existing.date === slot.date && existing.time === slot.time && existing.cinema === slot.cinema && existing.branch === slot.branch;
@@ -2036,13 +2196,13 @@
             var heading = article.querySelector(".showtimesListItem_title, h1, h2, h3");
             var pageTitle = cleanText(heading).replace(/^Showtimes for\s+/i, "").replace(/\s+in Baku on\s+.*$/i, "").trim();
             var items = article.querySelectorAll(".showtimes_item");
-            items.forEach(function (item) { addItem(item, article, pageTitle, date); });
+            items.forEach(function (item) { addItem(item, pageTitle, date); });
           });
         } else {
           var fallbackItems = doc.querySelectorAll(".showtimes_item");
           fallbackItems.forEach(function (item) {
             var parentArticle = item.closest("article[data-schedule-date]");
-            addItem(item, parentArticle, "", parentArticle ? parentArticle.getAttribute("data-schedule-date") : dayInfo(0).key);
+            addItem(item, "", parentArticle ? parentArticle.getAttribute("data-schedule-date") : dayInfo(0).key);
           });
         }
         return order;
@@ -2076,10 +2236,9 @@
           })
           .then(function (json) {
             var results = (json && json.results) || [];
-            return results.slice(0, 12).map(function (m, idx) {
+            return results.slice(0, 12).map(function (m) {
               var genres = (m.genre_ids || []).map(function (id) { return GENRE_NAMES[id]; }).filter(Boolean);
               var year = +(String(m.release_date || "").slice(0, 4)) || new Date().getFullYear();
-              var slots = [];
               return {
                 id: "tmdb-" + m.id,
                 title: m.title,
@@ -2087,18 +2246,14 @@
                 genres: genres.length ? genres : ["Now Showing"],
                 runtime: "2h 00m",
                 rating: m.adult ? "18+" : "12+",
-                basePrice: slots.reduce(function (min, x) {
-                  return typeof x.price === "number" && x.price > 0 ? Math.min(min, x.price) : min;
-                }, Infinity) === Infinity ? 0 : slots.reduce(function (min, x) {
-                  return typeof x.price === "number" && x.price > 0 ? Math.min(min, x.price) : min;
-                }, Infinity),
+                basePrice: 0,
                 synopsis: m.overview || "",
                 popularity: m.popularity || 0,
                 voteCount: m.vote_count || 0,
                 voteAverage: m.vote_average || 0,
                 origLang: m.original_language || "en",
                 img: m.poster_path ? ("https://image.tmdb.org/t/p/w500" + m.poster_path) : "",
-                slots: slots
+                slots: []
               };
             });
           });
@@ -2133,6 +2288,7 @@
             if (item.parkPoster && !merged[k].parkPoster) merged[k].parkPoster = item.parkPoster;
             if (item.img && !merged[k].img) merged[k].img = item.img;
             if (item.synopsis && !merged[k].synopsis) merged[k].synopsis = item.synopsis;
+            if (item.genres && item.genres.length && !merged[k].genres.length) merged[k].genres = item.genres.slice();
             if (item.popularity && item.popularity > merged[k].popularity) merged[k].popularity = item.popularity;
             (item.slots || []).forEach(function (sl) {
               var exists = merged[k].slots.some(function (x) {
@@ -2162,7 +2318,7 @@
 
         fetchParkFunction().then(function (parkMovies) {
           if (parkMovies && parkMovies.length) {
-            save("lc_cinema_live_v8", { fetchedAt: Date.now(), films: parkMovies });
+            save("lc_cinema_live_v9", { fetchedAt: Date.now(), films: parkMovies });
             state.films = parkMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2179,7 +2335,7 @@
         }).catch(function () {
           return fetchLiveNowPlayingFromTmdb().then(function (tmdbMovies) {
             if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB now playing movies");
-            save("lc_cinema_live_v8", { fetchedAt: Date.now(), films: tmdbMovies });
+            save("lc_cinema_live_v9", { fetchedAt: Date.now(), films: tmdbMovies });
             state.films = tmdbMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2512,7 +2668,7 @@
                 '<span class="meta-badge">' + esc(featured.len) + ' • ' + esc(featured.r) + '</span>' +
                 '<span class="meta-badge platform">' + esc(t("platformsLabel")) + ': ' + esc(featuredPlats.join(" • ")) + '</span>' +
                 '<span class="meta-badge lang">' + esc(t("languagesLabel")) + ': ' + esc(featuredLangs.join(" • ")) + '</span>' +
-                (nextSlot ? '<span class="meta-badge">' + esc(t("nextSlot")) + ': ' + esc(nextSlot.time) + ' • ' + esc(nextSlot.branch) + ' (' + esc(normalizePlatform(nextSlot.format, nextSlot.hall)) + ' • ' + nextSlot.price + ' AZN)</span>' : '') +
+                (nextSlot ? '<span class="meta-badge">' + esc(t("nextSlot")) + ': ' + esc(nextSlot.time) + ' • ' + esc(nextSlot.branch) + ' (' + esc(normalizePlatform(nextSlot.format, nextSlot.hall)) + (nextSlot.price ? ' • ' + nextSlot.price + ' AZN' : '') + ')</span>' : '') +
               '</div>' +
               '<div class="hero-actions">' +
                 '<button class="btn" data-film="' + esc(featured.id) + '">' + (featured.p > 0 ? esc(t("bookTicketsFrom")) + ' ' + featured.p + ' AZN' : 'View showtimes') + '</button>' +
@@ -2589,7 +2745,7 @@
               '</div>' +
               '<div class="card-slots">' +
                 previewSlots.map(function (sl) {
-                  return '<span class="slot-pill">' + esc(sl.time) + ' <span>' + esc(sl.branch.split(" ")[0]) + ' • ' + sl.price + '₼</span></span>';
+                  return '<span class="slot-pill">' + esc(sl.time) + ' <span>' + esc(sl.branch.split(" ")[0]) + (sl.price ? ' • ' + sl.price + '₼' : '') + '</span></span>';
                 }).join("") +
               '</div>' +
             '</button>';
@@ -2636,7 +2792,7 @@
                 (daySlots.length
                   ? daySlots.map(function (slotItem, idx) {
                       var selected = state.slot && state.slot.time === slotItem.time && state.slot.hall === slotItem.hall && state.slot.branch === slotItem.branch && state.slot.cinema === slotItem.cinema;
-                      var slotLang = normalizeLangLabel(slotItem.lang, idx);
+                      var slotLang = normalizeLangLabel(slotItem.lang);
                       var plat = normalizePlatform(slotItem.format, slotItem.hall);
                       return '<button class="chip" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
                         esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
@@ -2654,7 +2810,7 @@
 
       function renderSeatMap() {
         var taken = takenSeats();
-        var slotLang = normalizeLangLabel(state.slot.lang, 0);
+        var slotLang = normalizeLangLabel(state.slot.lang);
         var plat = normalizePlatform(state.slot.format, state.slot.hall);
         return '<div class="screen"></div>' +
           '<p class="mut" style="text-align:center;font-size:0.8rem;margin-bottom:12px">' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + ' — ' + esc(state.slot.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ' • ' + state.slot.price + ' AZN)</p>' +
@@ -2685,7 +2841,7 @@
       function renderSummary(actionHtml) {
         var f = state.film;
         var d = dayInfo(state.day);
-        var slotLang = normalizeLangLabel(state.slot.lang, 0);
+        var slotLang = normalizeLangLabel(state.slot.lang);
         var plat = normalizePlatform(state.slot.format, state.slot.hall);
         return '<aside class="box sum" aria-label="' + esc(t("bookingSummary")) + '">' +
           '<h3 style="margin-bottom:10px">' + esc(t("bookingSummary")) + '</h3>' +
@@ -3034,7 +3190,7 @@
         var tot = orderTotal();
         var whenText = d.lab + " " + d.sub + ", " + state.slot.time;
         var filmObj = state.film;
-        var slotLang = normalizeLangLabel(state.slot.lang, 0);
+        var slotLang = normalizeLangLabel(state.slot.lang);
         var plat = normalizePlatform(state.slot.format, state.slot.hall);
         var hallLabel = state.slot.branch + " — " + state.slot.hall + " (" + plat + " • " + slotLang + ")";
 

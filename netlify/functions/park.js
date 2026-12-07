@@ -1,3 +1,4 @@
+cat << 'EOF' > netlify/functions/park.js
 exports.handler = async function () {
     const headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -15,7 +16,7 @@ exports.handler = async function () {
     async function fetchPage(src) {
         try {
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 4000); // 4s timeout per request
+            const timeoutId = setTimeout(() => controller.abort(), 4000);
             const res = await fetch(src.url, { headers, signal: controller.signal });
             clearTimeout(timeoutId);
             return {
@@ -38,7 +39,6 @@ exports.handler = async function () {
         }
     }
 
-    // Fetch primary park sources and directory safely
     const parkPages = await Promise.all(parkSources.map(fetchPage));
 
     const kinoDirectoryUrl = "https://az.kinoafisha.info/en/cinema/";
@@ -96,7 +96,6 @@ exports.handler = async function () {
         }
     }
 
-    // Safely limit movie fetches to 10 instead of 30 to prevent timeouts
     const moviesIndexPage = await fetchPage({
         cinema: "",
         branch: "",
@@ -148,3 +147,4 @@ exports.handler = async function () {
         })
     };
 };
+EOF

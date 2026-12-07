@@ -6,35 +6,18 @@ exports.handler = async function () {
     };
 
     const parkSources = [
-        {
-            cinema: "Park Cinema",
-            branch: "Park Bulvar",
-            source: "park",
-            url: "https://new.parkcinema.az/en/cinemas/675aea0a2acad3103ea740db"
-        },
-        {
-            cinema: "Park Cinema",
-            branch: "Flame Towers",
-            source: "park",
-            url: "https://new.parkcinema.az/en/cinemas/675aea152acad3103ea749e6"
-        },
-        {
-            cinema: "Park Cinema",
-            branch: "Metropark",
-            source: "park",
-            url: "https://new.parkcinema.az/en/cinemas/675aea102acad3103ea74531"
-        },
-        {
-            cinema: "Park Cinema",
-            branch: "Deniz Mall",
-            source: "park",
-            url: "https://new.parkcinema.az/en/cinemas/675aea1b2acad3103ea74eb0"
-        }
+        { cinema: "Park Cinema", branch: "Park Bulvar", source: "park", url: "https://new.parkcinema.az/en/cinemas/675aea0a2acad3103ea740db" },
+        { cinema: "Park Cinema", branch: "Flame Towers", source: "park", url: "https://new.parkcinema.az/en/cinemas/675aea152acad3103ea749e6" },
+        { cinema: "Park Cinema", branch: "Metropark", source: "park", url: "https://new.parkcinema.az/en/cinemas/675aea102acad3103ea74531" },
+        { cinema: "Park Cinema", branch: "Deniz Mall", source: "park", url: "https://new.parkcinema.az/en/cinemas/675aea1b2acad3103ea74eb0" }
     ];
 
     async function fetchPage(src) {
         try {
-            const res = await fetch(src.url, { headers });
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 4000); // 4s timeout per request
+            const res = await fetch(src.url, { headers, signal: controller.signal });
+            clearTimeout(timeoutId);
             return {
                 cinema: src.cinema,
                 branch: src.branch,
@@ -55,10 +38,9 @@ exports.handler = async function () {
         }
     }
 
+    // Fetch primary park sources and directory safely
     const parkPages = await Promise.all(parkSources.map(fetchPage));
 
-    // Keep the cinema directory for venue names, but fetch movie detail pages
-    // because Kinoafisha embeds the actual date-by-date showtimes on those pages.
     const kinoDirectoryUrl = "https://az.kinoafisha.info/en/cinema/";
     const kinoMoviesIndexUrl = "https://az.kinoafisha.info/en/baku/movies/";
     const directoryPage = await fetchPage({
@@ -70,13 +52,13 @@ exports.handler = async function () {
 
     function cleanText(value) {
         return String(value || "")
-            .replace(/<[^>]*>/g, " ")
-            .replace(/&amp;/gi, "&")
-            .replace(/&#39;|&apos;/gi, "'")
-            .replace(/&quot;/gi, '"')
-            .replace(/&nbsp;/gi, " ")
-            .replace(/\s+/g, " ")
-            .trim();
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&quot;/gi, '"')
+        .replace(/&nbsp;/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
     function classifyCinema(name) {
@@ -97,16 +79,16 @@ exports.handler = async function () {
             if (!name || name.length > 90) continue;
 
             const href = match[1].startsWith("http")
-                ? match[1]
-                : "https://az.kinoafisha.info" + (match[1].startsWith("/") ? match[1] : "/" + match[1]);
+            ? match[1]
+            : "https://az.kinoafisha.info" + (match[1].startsWith("/") ? match[1] : "/" + match[1]);
             const normalizedUrl = href.split("#")[0];
             if (seen.has(normalizedUrl)) continue;
             seen.add(normalizedUrl);
 
             const cinema = classifyCinema(name);
             let branch = cinema === "Park Cinema"
-                ? name.replace(/^Park Cinema\s+/i, "")
-                : (cinema === "CinemaPlus" && name === "Bakıxanov Mall" ? "CinemaPlus Bakıxanov Mall" : name);
+            ? name.replace(/^Park Cinema\s+/i, "")
+            : (cinema === "CinemaPlus" && name === "Bakıxanov Mall" ? "CinemaPlus Bakıxanov Mall" : name);
             if (cinema === "Other Cinemas" && branch === "Deniz Mall") {
                 branch = "Other Cinemas · Deniz Mall";
             }
@@ -114,15 +96,14 @@ exports.handler = async function () {
         }
     }
 
-    // The movie index contains links such as /en/baku/movies/8389226/.
-    // Each movie detail page contains article[data-schedule-date] and its
-    // showtimes_item/session_time/session_price elements.
+    // Safely limit movie fetches to 10 instead of 30 to prevent timeouts
     const moviesIndexPage = await fetchPage({
         cinema: "",
         branch: "",
         source: "kinoafisha-movie-index",
         url: kinoMoviesIndexUrl
     });
+
     const movieUrls = [];
     if (moviesIndexPage.html) {
         const movieLinkPattern = /<a\b[^>]*href=["']([^"']*\/en\/baku\/movies\/\d+\/?[^"']*)["'][^>]*>/gi;
@@ -131,8 +112,8 @@ exports.handler = async function () {
         while ((movieMatch = movieLinkPattern.exec(moviesIndexPage.html)) !== null) {
             const rawHref = movieMatch[1];
             const absoluteUrl = rawHref.startsWith("http")
-                ? rawHref
-                : "https://az.kinoafisha.info" + (rawHref.startsWith("/") ? rawHref : "/" + rawHref);
+            ? rawHref
+            : "https://az.kinoafisha.info" + (rawHref.startsWith("/") ? rawHref : "/" + rawHref);
             const normalizedUrl = absoluteUrl.split("#")[0];
             if (!seenMovies.has(normalizedUrl)) {
                 seenMovies.add(normalizedUrl);
@@ -141,7 +122,7 @@ exports.handler = async function () {
         }
     }
 
-    const kinoMoviePages = await Promise.all(movieUrls.slice(0, 30).map((url) => fetchPage({
+    const kinoMoviePages = await Promise.all(movieUrls.slice(0, 10).map((url) => fetchPage({
         cinema: "",
         branch: "",
         source: "kinoafisha",
@@ -160,10 +141,10 @@ exports.handler = async function () {
         body: JSON.stringify({
             pages,
             venuesDiscovered: discovered.map(({ cinema, branch, url }) => ({ cinema, branch, url })),
-            directoryUrl: kinoDirectoryUrl,
-            movieIndexUrl: kinoMoviesIndexUrl,
-            movieUrlsFound: movieUrls.length,
-            moviePagesFetched: kinoMoviePages.filter((page) => page.ok && page.html).length
+                             directoryUrl: kinoDirectoryUrl,
+                             movieIndexUrl: kinoMoviesIndexUrl,
+                             movieUrlsFound: movieUrls.length,
+                             moviePagesFetched: kinoMoviePages.filter((page) => page.ok && page.html).length
         })
     };
 };

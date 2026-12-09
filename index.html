@@ -2664,7 +2664,8 @@
           return byTitle[key];
         }
         var ogImgEl = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
-        var pageOgPoster = ogImgEl ? resolveSourceUrl(ogImgEl.getAttribute("content") || "", sourceUrl) : "";
+        var rawOg = ogImgEl ? resolveSourceUrl(ogImgEl.getAttribute("content") || "", sourceUrl) : "";
+        var pageOgPoster = (rawOg && !/kinoafisha.*(share|og|default|logo|main|promo)/i.test(rawOg)) ? rawOg : "";
 
         function extractBestPosterFromEl(rootEl) {
           if (!rootEl) return "";
@@ -3080,7 +3081,7 @@
               if (key) {
                 film.trailerKey = key;
                 posterCache[film.t] = Object.assign({}, posterCache[film.t] || {}, { trailerKey: key });
-                save("lc_posters9", posterCache);
+                save("lc_posters10", posterCache);
               }
               if (state.trailerModal && state.trailerModal.title === film.t) {
                 state.trailerModal.key = key || "";
@@ -4085,7 +4086,7 @@
       });
 
       var OMDB_KEY = "194edec";
-      var posterCache = load("lc_posters9", {});
+      var posterCache = load("lc_posters10", {});
 
       function isOwnLanguageTitle(str) {
         if (!str) return false;
@@ -4094,15 +4095,28 @@
         return true;
       }
 
+      var KNOWN_ORIGINAL_TITLES = {
+        "lovejustacoincidence3": "Aşk Tesadüfleri Sever 3",
+        "lovejustacoincidence": "Aşk Tesadüfleri Sever",
+        "imrozdabahar": "İmroz'da Bahar",
+        "aspringinimroz": "İmroz'da Bahar",
+        "thefurthermisadventuresofcliffbooth": "The Further Mis-Adventures of Cliff Booth"
+      };
+
       function getFilmDisplayTitle(film) {
         if (!film) return "";
+        var normT = normalizeTitle(film.t);
+        if (KNOWN_ORIGINAL_TITLES[normT]) return KNOWN_ORIGINAL_TITLES[normT];
+        var normOrig = normalizeTitle(film.origTitle);
+        if (KNOWN_ORIGINAL_TITLES[normOrig]) return KNOWN_ORIGINAL_TITLES[normOrig];
+
         var candidates = [
           film.origTitle,
+          film.title_tr,
+          film.title_az,
           film.altTitle,
           film.t,
-          film.title_en,
-          film.title_az,
-          film.title_tr
+          film.title_en
         ];
         for (var i = 0; i < candidates.length; i++) {
           var cand = String(candidates[i] || "").trim();
@@ -4124,6 +4138,7 @@
             if (cached.origTitle) f.origTitle = cached.origTitle;
             if (cached.title_en) f.title_en = cached.title_en;
             if (cached.title_az) f.title_az = cached.title_az;
+            if (cached.title_tr) f.title_tr = cached.title_tr;
             if (cached.title_ru) f.title_ru = cached.title_ru;
             if (cached.d) f.d = cached.d;
             if (cached.d_az) f.d_az = cached.d_az;
@@ -4332,9 +4347,10 @@
                 .then(function (json) {
                   var m = pickMovieMatch(json.results, f);
                   if (m) return m;
-                  if (f.altTitle && f.altTitle !== f.t) {
-                    return tmdbRequest("/search/movie", "&include_adult=false&query=" + encodeURIComponent(f.altTitle))
-                      .then(function (j2) { return pickMovieMatch(j2.results, f); });
+                  var mappedOrig = KNOWN_ORIGINAL_TITLES[normalizeTitle(f.t)] || f.altTitle;
+                  if (mappedOrig && mappedOrig !== f.t) {
+                    return tmdbRequest("/search/movie", "&include_adult=false&query=" + encodeURIComponent(mappedOrig))
+                      .then(function (j2) { return pickMovieMatch(j2.results, Object.assign({}, f, { t: mappedOrig })); });
                   }
                   return null;
                 })
@@ -4358,7 +4374,8 @@
             }
 
             if (!match) {
-              return tryImagesAndOmdb("", f.t, f.y).then(function (omdb) {
+              var fallbackQuery = KNOWN_ORIGINAL_TITLES[normalizeTitle(f.t)] || f.origTitle || f.t;
+              return tryImagesAndOmdb("", fallbackQuery, f.y).then(function (omdb) {
                 var chosenPoster = f.parkPoster || (omdb && omdb.poster) || "";
                 var entry = Object.assign({}, posterCache[key] || {}, { checked: !!chosenPoster });
                 if (chosenPoster) {
@@ -4470,7 +4487,7 @@
 
         if (!jobs.length) return;
         Promise.all(jobs).then(function () {
-          save("lc_posters9", posterCache);
+          save("lc_posters10", posterCache);
           if (state.view === "home" || state.view === "film") render();
         });
       }

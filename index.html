@@ -2277,10 +2277,15 @@
           a: raw.a || pal[0],
           b: raw.b || pal[1],
           p: minPrice === Infinity ? 0 : minPrice,
+          origTitle: raw.origTitle || raw.original_title || "",
+          title_en: raw.title_en || "",
+          title_az: raw.title_az || "",
+          title_ru: raw.title_ru || "",
           d: raw.synopsis || "",
           d_az: raw.d_az || "",
           d_ru: raw.d_ru || "",
-          img: raw.img || raw.parkPoster || "",
+          parkPoster: raw.parkPoster || "",
+          img: raw.parkPoster || raw.img || "",
           trailerKey: raw.trailerKey || "",
           popularity: raw.popularity || 0,
           voteCount: raw.voteCount || 0,
@@ -2958,6 +2963,7 @@
       }
 
       function renderPoster(film, showBadges) {
+        var displayTitle = getFilmDisplayTitle(film);
         var badgesHtml = showBadges
           ? '<div class="poster-badges">' +
               '<span class="p-badge">' + esc(film.r) + '</span>' +
@@ -2966,8 +2972,8 @@
           : "";
         return '<div class="poster" style="background:linear-gradient(160deg,' + film.a + "," + film.b + ')">' +
           badgesHtml +
-          (film.img ? '<img src="' + esc(film.img) + '" alt="' + esc(film.t) + '" onerror="this.remove()">' : '') +
-          '<span>' + esc(film.t) + '</span>' +
+          (film.img ? '<img src="' + esc(film.img) + '" alt="' + esc(displayTitle) + '" onerror="this.remove()">' : '') +
+          '<span>' + esc(displayTitle) + '</span>' +
           "</div>";
       }
 
@@ -2975,7 +2981,7 @@
         var film = state.films.filter(function (f) { return String(f.id) === String(filmId); })[0] || state.film;
         if (!film) return;
         state.trailerModal = {
-          title: film.t,
+          title: getFilmDisplayTitle(film),
           key: film.trailerKey || "",
           loading: !film.trailerKey,
           embedFailed: false
@@ -3231,7 +3237,7 @@
           '<section class="hero">' +
             '<div>' +
               '<div class="hero-tag">' + esc(t("mostWanted")) + '</div>' +
-              '<h1>' + esc(featured.t) + '</h1>' +
+              '<h1>' + esc(getFilmDisplayTitle(featured)) + '</h1>' +
               '<p>' + esc(featuredSynopsis || t("heroFallback")) + '</p>' +
               '<div class="hero-meta">' +
                 '<span class="meta-badge">' + esc(featured.g.map(translateGenre).join(" • ")) + '</span>' +
@@ -3322,7 +3328,7 @@
             return '<button class="fc" style="--stagger:' + Math.min(idx, 12) + '" data-film="' + esc(f.id) + '">' +
               '<div>' +
                 renderPoster(f, true) +
-                '<b>' + esc(f.t) + '</b>' +
+                '<b>' + esc(getFilmDisplayTitle(f)) + '</b>' +
                 '<small>' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + '</small>' +
                 '<div class="lang-row">' +
                   plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") +
@@ -3361,7 +3367,7 @@
               '<button class="btn alt full" data-trailer="' + esc(f.id) + '" style="margin-top:12px">' + esc(t("watchOfficialTrailer")) + '</button>' +
             '</div>' +
             '<div>' +
-              '<h1>' + esc(f.t) + '</h1>' +
+              '<h1>' + esc(getFilmDisplayTitle(f)) + '</h1>' +
               '<p class="mut" style="margin:6px 0 10px">' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + ' • ' + esc(t("rated")) + ' ' + esc(f.r) + '</p>' +
               '<div class="lang-row" style="margin-bottom:8px">' +
                 '<span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("platformsLabel")) + ':</span>' +
@@ -3440,7 +3446,7 @@
         var plat = normalizePlatform(state.slot.format, state.slot.hall);
         return '<aside class="box sum" aria-label="' + esc(t("bookingSummary")) + '">' +
           '<h3 style="margin-bottom:10px">' + esc(t("bookingSummary")) + '</h3>' +
-          '<div class="r"><span>' + esc(t("filmLabel")) + '</span><b>' + esc(f.t) + '</b></div>' +
+          '<div class="r"><span>' + esc(t("filmLabel")) + '</span><b>' + esc(getFilmDisplayTitle(f)) + '</b></div>' +
           '<div class="r"><span>' + esc(t("cinemaLabel")) + '</span><b>' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + '</b></div>' +
           '<div class="r"><span>' + esc(t("platformLabel")) + '</span><b>' + esc(plat) + '</b></div>' +
           '<div class="r"><span>' + esc(t("hallLangLabel")) + '</span><b>' + esc(state.slot.hall) + ' (' + esc(slotLang) + ')</b></div>' +
@@ -3804,7 +3810,7 @@
           }
           addGuestBookedSeats(key, seats);
           var guestTicket = {
-            id: ticketCode, title: filmObj.t, when: whenText, hall: hallLabel,
+            id: ticketCode, title: getFilmDisplayTitle(filmObj), when: whenText, hall: hallLabel,
             seats: seats, total: tot, email: "", key: key, cancelled: false, guest: true, mail: false
           };
           guestMemory.tickets.unshift(guestTicket);
@@ -3824,7 +3830,7 @@
           return supabaseRequest("/rest/v1/bookings", {
             method: "POST",
             body: {
-              code: ticketCode, film_id: filmObj.numId, film_title: filmObj.t, show_key: key,
+              code: ticketCode, film_id: filmObj.numId, film_title: getFilmDisplayTitle(filmObj), show_key: key,
               when_text: whenText, hall: hallLabel, seats: seats, total: +tot, email: em
             }
           }).catch(function (err) {
@@ -3832,7 +3838,7 @@
               .then(function () { throw err; });
           });
         }).then(function () {
-          var ticket = { id: ticketCode, title: filmObj.t, when: whenText, hall: hallLabel, seats: seats, total: tot, email: em, key: key, cancelled: false };
+          var ticket = { id: ticketCode, title: getFilmDisplayTitle(filmObj), when: whenText, hall: hallLabel, seats: seats, total: tot, email: em, key: key, cancelled: false };
           return sendReceiptEmail(ticket).then(function (sent) {
             ticket.mail = sent;
             state.lastTicket = ticket;
@@ -3998,13 +4004,31 @@
         }
       });
 
-      var posterCache = load("lc_posters7", {});
+      var OMDB_KEY = "194edec";
+      var posterCache = load("lc_posters8", {});
+
+      function getFilmDisplayTitle(film) {
+        if (!film) return "";
+        if (state.lang === "az" && film.title_az) return film.title_az;
+        if (state.lang === "ru" && film.title_ru) return film.title_ru;
+        if (state.lang === "en" && film.title_en) return film.title_en;
+        return film.origTitle || film.altTitle || film.t || "";
+      }
+
+      function filmCacheKey(film) {
+        return normalizeTitle(film && film.t) + "_" + String((film && film.y) || "");
+      }
 
       function applyPosterCacheToFilms() {
         state.films.forEach(function (f) {
-          var cached = posterCache[f.t];
+          var cached = posterCache[filmCacheKey(f)] || posterCache[f.t];
           if (cached) {
             if (cached.img) f.img = cached.img;
+            else if (f.parkPoster) f.img = f.parkPoster;
+            if (cached.origTitle) f.origTitle = cached.origTitle;
+            if (cached.title_en) f.title_en = cached.title_en;
+            if (cached.title_az) f.title_az = cached.title_az;
+            if (cached.title_ru) f.title_ru = cached.title_ru;
             if (cached.d) f.d = cached.d;
             if (cached.d_az) f.d_az = cached.d_az;
             if (cached.d_ru) f.d_ru = cached.d_ru;
@@ -4014,12 +4038,36 @@
             if (cached.popularity) f.popularity = cached.popularity;
             if (cached.voteCount) f.voteCount = cached.voteCount;
             if (cached.voteAverage) f.voteAverage = cached.voteAverage;
+          } else if (f.parkPoster && !f.img) {
+            f.img = f.parkPoster;
           }
         });
       }
 
       function normalizeTitle(str) {
         return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      }
+
+      function isPlausibleTitleMatch(queryTitle, candidate) {
+        var qNorm = normalizeTitle(queryTitle);
+        var cTitleNorm = normalizeTitle(candidate && candidate.title);
+        var cOrigNorm = normalizeTitle(candidate && candidate.original_title);
+        if (!qNorm) return false;
+        if (cTitleNorm === qNorm || cOrigNorm === qNorm) return true;
+
+        var qNums = (String(queryTitle || "").match(/\b\d+\b/g) || []);
+        var cNums = ((((candidate && candidate.title) || "") + " " + ((candidate && candidate.original_title) || "")).match(/\b\d+\b/g) || []);
+        if (qNums.length && cNums.join(",") !== qNums.join(",")) return false;
+        if (!qNums.length && cNums.length) return false;
+
+        var qWords = String(queryTitle || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) {
+          return w.length > 1 && !/^\d+$/.test(w) && ["the", "and", "of", "in", "on", "at", "to", "for", "is", "just"].indexOf(w) < 0;
+        });
+        var cWords = (((candidate && candidate.title) || "") + " " + ((candidate && candidate.original_title) || "")).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
+        if (!qWords.length) return false;
+
+        var hits = qWords.filter(function (w) { return cWords.indexOf(w) > -1; }).length;
+        return hits >= Math.min(2, qWords.length) && hits >= Math.ceil(qWords.length * 0.6);
       }
 
       function pickMovieMatch(results, film) {
@@ -4037,7 +4085,16 @@
           });
           return exact[0];
         }
-        return list[0] || null;
+        var plausible = list.filter(function (item) { return isPlausibleTitleMatch(film.t, item); });
+        if (plausible.length) {
+          plausible.sort(function (a, b) {
+            var ya = +String(a.release_date || "").slice(0, 4);
+            var yb = +String(b.release_date || "").slice(0, 4);
+            return Math.abs(ya - film.y) - Math.abs(yb - film.y);
+          });
+          return plausible[0];
+        }
+        return null;
       }
 
       function pickYoutubeTrailerKey(videos) {
@@ -4057,6 +4114,48 @@
           .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); });
       }
 
+      function fetchOmdbFallback(title, year) {
+        if (!OMDB_KEY || !title) return Promise.resolve(null);
+        var variants = [title];
+        var stripped = String(title).replace(/\b(just|a|is)\b/gi, " ").replace(/\s+/g, " ").trim();
+        if (stripped && stripped.toLowerCase() !== String(title).toLowerCase()) variants.push(stripped);
+
+        function tryVariant(idx) {
+          if (idx >= variants.length) return Promise.resolve(null);
+          var q = variants[idx];
+          var url = "https://www.omdbapi.com/?apikey=" + encodeURIComponent(OMDB_KEY) + "&t=" + encodeURIComponent(q) + (year ? "&y=" + encodeURIComponent(year) : "");
+          return fetch(url)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (d && d.Response !== "False") {
+                return {
+                  poster: (d.Poster && d.Poster !== "N/A") ? d.Poster : "",
+                  title: d.Title || "",
+                  plot: (d.Plot && d.Plot !== "N/A") ? d.Plot : "",
+                  runtime: (d.Runtime && d.Runtime !== "N/A") ? d.Runtime : "",
+                  genre: (d.Genre && d.Genre !== "N/A") ? d.Genre.split(",").map(function (g) { return g.trim(); }).filter(Boolean) : []
+                };
+              }
+              return year ? fetch("https://www.omdbapi.com/?apikey=" + encodeURIComponent(OMDB_KEY) + "&t=" + encodeURIComponent(q))
+                .then(function (r2) { return r2.ok ? r2.json() : null; })
+                .then(function (d2) {
+                  if (d2 && d2.Response !== "False") {
+                    return {
+                      poster: (d2.Poster && d2.Poster !== "N/A") ? d2.Poster : "",
+                      title: d2.Title || "",
+                      plot: (d2.Plot && d2.Plot !== "N/A") ? d2.Plot : "",
+                      runtime: (d2.Runtime && d2.Runtime !== "N/A") ? d2.Runtime : "",
+                      genre: (d2.Genre && d2.Genre !== "N/A") ? d2.Genre.split(",").map(function (g) { return g.trim(); }).filter(Boolean) : []
+                    };
+                  }
+                  return tryVariant(idx + 1);
+                }) : tryVariant(idx + 1);
+            })
+            .catch(function () { return tryVariant(idx + 1); });
+        }
+        return tryVariant(0);
+      }
+
       function extractOverviewForLang(movie, translations, isoCode) {
         var list = (translations && translations.translations) || [];
         var matches = list.filter(function (tr) {
@@ -4070,16 +4169,59 @@
         return matches.sort(function (a, b) { return b.length - a.length; })[0];
       }
 
+      function extractTitleForLang(movie, translations, isoCode) {
+        var list = (translations && translations.translations) || [];
+        var matches = list.filter(function (tr) {
+          return tr.iso_639_1 === isoCode && tr.data && tr.data.title && tr.data.title.trim();
+        }).map(function (tr) { return tr.data.title.trim(); });
+
+        if (isoCode === "en" && movie && movie.title) {
+          matches.push(movie.title.trim());
+        }
+        return matches.length ? matches[0] : "";
+      }
+
       function loadPosters() {
-        if (!TMDB_KEY || TMDB_KEY.indexOf("PASTE") === 0) return;
         var jobs = state.films.filter(function (f) {
-          var c = posterCache[f.t];
-          return !c || !c.img || !c.trailerKey || c.d_ru === undefined || c.d_az === undefined;
+          var c = posterCache[filmCacheKey(f)];
+          return !c || (!c.img && !f.parkPoster) || c.checked !== true;
         }).map(function (f) {
-          return tmdbRequest("/search/movie", "&query=" + encodeURIComponent(f.t)).then(function (json) {
-            return pickMovieMatch(json.results, f);
-          }).then(function (match) {
-            if (!match) return;
+          var key = filmCacheKey(f);
+          var tmdbPromise = (TMDB_KEY && TMDB_KEY.indexOf("PASTE") !== 0)
+            ? tmdbRequest("/search/movie", "&query=" + encodeURIComponent(f.t))
+                .then(function (json) { return pickMovieMatch(json.results, f); })
+                .catch(function () { return null; })
+            : Promise.resolve(null);
+
+          return tmdbPromise.then(function (match) {
+            if (!match) {
+              return fetchOmdbFallback(f.t, f.y).then(function (omdb) {
+                var entry = Object.assign({}, posterCache[key] || {}, { checked: true });
+                var chosenPoster = f.parkPoster || (omdb && omdb.poster) || "";
+                if (chosenPoster) {
+                  entry.img = chosenPoster;
+                  f.img = chosenPoster;
+                }
+                if (omdb && omdb.title && !f.origTitle) {
+                  entry.origTitle = omdb.title;
+                  f.origTitle = omdb.title;
+                }
+                if (omdb && omdb.plot && !f.d) {
+                  entry.d = omdb.plot;
+                  f.d = omdb.plot;
+                }
+                if (omdb && omdb.runtime && f.len === "2h 00m") {
+                  entry.len = omdb.runtime;
+                  f.len = omdb.runtime;
+                }
+                if (omdb && omdb.genre && omdb.genre.length && (!f.g || f.g[0] === "Now Showing")) {
+                  entry.g = omdb.genre;
+                  f.g = omdb.genre;
+                }
+                posterCache[key] = entry;
+              });
+            }
+
             return Promise.all([
               tmdbRequest("/movie/" + match.id).catch(function () { return null; }),
               tmdbRequest("/movie/" + match.id + "/translations").catch(function () { return null; }),
@@ -4088,11 +4230,30 @@
               var details = triple[0];
               var tr = triple[1];
               var vids = triple[2];
-              var entry = Object.assign({}, posterCache[f.t] || {}, { id: match.id });
-              if (match.poster_path) {
+              var entry = Object.assign({}, posterCache[key] || {}, { id: match.id, checked: true });
+
+              var origT = (details && details.original_title) || match.original_title || f.t;
+              var titleEn = extractTitleForLang(details || match, tr, "en") || match.title || f.t;
+              var titleAz = extractTitleForLang(null, tr, "az");
+              var titleRu = extractTitleForLang(null, tr, "ru");
+
+              entry.origTitle = origT;
+              f.origTitle = origT;
+              entry.title_en = titleEn;
+              f.title_en = titleEn;
+              entry.title_az = titleAz;
+              f.title_az = titleAz;
+              entry.title_ru = titleRu;
+              f.title_ru = titleRu;
+
+              if (f.parkPoster) {
+                entry.img = f.parkPoster;
+                f.img = f.parkPoster;
+              } else if (match.poster_path) {
                 entry.img = "https://image.tmdb.org/t/p/w500" + match.poster_path;
                 f.img = entry.img;
               }
+
               if (match.popularity) { entry.popularity = match.popularity; f.popularity = match.popularity; }
               if (match.vote_count) { entry.voteCount = match.vote_count; f.voteCount = match.vote_count; }
               if (match.vote_average) { entry.voteAverage = match.vote_average; f.voteAverage = match.vote_average; }
@@ -4120,14 +4281,25 @@
                 entry.trailerKey = tKey;
                 f.trailerKey = tKey;
               }
-              posterCache[f.t] = entry;
+
+              if (!entry.img) {
+                return fetchOmdbFallback(f.t, f.y).then(function (omdb) {
+                  if (omdb && omdb.poster) {
+                    entry.img = omdb.poster;
+                    f.img = omdb.poster;
+                  }
+                  posterCache[key] = entry;
+                });
+              }
+
+              posterCache[key] = entry;
             });
           }).catch(function () {});
         });
 
         if (!jobs.length) return;
         Promise.all(jobs).then(function () {
-          save("lc_posters7", posterCache);
+          save("lc_posters8", posterCache);
           if (state.view === "home" || state.view === "film") render();
         });
       }

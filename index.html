@@ -2973,7 +2973,7 @@
         return '<div class="poster" style="background:linear-gradient(160deg,' + film.a + "," + film.b + ')">' +
           badgesHtml +
           (film.img ? '<img src="' + esc(film.img) + '" alt="' + esc(displayTitle) + '" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
-          '<span>' + esc(displayTitle) + '</span>' +
+          '<span style="position:relative;z-index:2;width:100%">' + esc(displayTitle) + '</span>' +
           "</div>";
       }
 
@@ -4217,9 +4217,9 @@
 
           return tmdbPromise.then(function (match) {
             if (!match) {
-              return fetchOmdbFallback(f.t, f.y).then(function (omdb) {
+              return fetchOmdbFallback(f.t, "").then(function (omdb) {
                 var entry = Object.assign({}, posterCache[key] || {}, { checked: true });
-                var chosenPoster = f.parkPoster || (omdb && omdb.poster) || "";
+                var chosenPoster = (omdb && omdb.poster) || f.parkPoster || "";
                 if (chosenPoster) {
                   entry.img = chosenPoster;
                   f.img = chosenPoster;
@@ -4273,8 +4273,9 @@
               if (isOwnLanguageTitle(rawAz)) { entry.title_az = rawAz; f.title_az = rawAz; }
               if (isOwnLanguageTitle(rawTr)) { entry.title_tr = rawTr; f.title_tr = rawTr; }
 
-              if (match.poster_path) {
-                entry.img = "https://image.tmdb.org/t/p/w500" + match.poster_path;
+              var bestPosterPath = match.poster_path || (details && details.poster_path) || "";
+              if (bestPosterPath) {
+                entry.img = "https://image.tmdb.org/t/p/w500" + bestPosterPath;
                 f.img = entry.img;
               } else if (f.parkPoster) {
                 entry.img = f.parkPoster;

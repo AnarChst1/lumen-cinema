@@ -1896,15 +1896,7 @@
         if (typeof explicitPrice === "number" && !isNaN(explicitPrice) && explicitPrice > 0) {
           return explicitPrice;
         }
-        var blob = (String(hallName || "") + " " + String(formatName || "")).toUpperCase();
-        var hour = parseInt(String(timeStr || "14:00").split(":")[0], 10);
-        if (isNaN(hour)) hour = 14;
-        var isEvening = hour >= 17 || hour < 4;
-        if (/VIP|PLATINUM/.test(blob)) return isEvening ? 18 : 15;
-        if (/IMAX/.test(blob)) return isEvening ? 15 : 12;
-        if (/4DX/.test(blob)) return isEvening ? 16 : 13;
-        if (/3D/.test(blob)) return isEvening ? 11 : 9;
-        return isEvening ? 9 : 7;
+        return 0;
       }
 
       function getScheduleStatusText() {
@@ -2725,7 +2717,22 @@
       }
 
       function fetchParkFunction() {
-        return Promise.resolve([]);
+        return fetch("/.netlify/functions/park").then(function (res) {
+          if (!res.ok) throw new Error("Function HTTP " + res.status);
+          return res.json();
+        }).then(function (data) {
+          var pages = (data && data.pages) || [];
+          syncVenueGroups(data && data.venuesDiscovered);
+          var lists = pages.filter(function (pg) {
+            return pg && pg.html && pg.source !== "kinoafisha-directory";
+          }).map(function (pg) {
+            if (pg.source === "kinoafisha") {
+              return parseKinoafishaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
+            }
+            return parseParkCinemaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
+          });
+          return mergeMovieLists(lists);
+        });
       }
 
       function fetchLiveNowPlayingFromTmdb() {
@@ -4247,8 +4254,23 @@
             : Promise.resolve(null);
 
           return tmdbPromise.then(function (match) {
+            function tryImagesAndOmdb(tmdbId, fallbackTitle, fallbackYear) {
+              var imgPromise = (tmdbId && TMDB_KEY && TMDB_KEY.indexOf("PASTE") !== 0)
+                ? tmdbRequest("/movie/" + tmdbId + "/images").then(function (imgData) {
+                    var postersArr = (imgData && Array.isArray(imgData.posters)) ? imgData.posters : [];
+                    var best = postersArr.find(function (p) { return p && p.file_path && p.iso_639_1 === "en"; })
+                      || postersArr.find(function (p) { return p && p.file_path; });
+                    return best && best.file_path ? ("https://image.tmdb.org/t/p/w500" + best.file_path) : "";
+                  }).catch(function () { return ""; })
+                : Promise.resolve("");
+              return imgPromise.then(function (tmdbPosterFromImages) {
+                if (tmdbPosterFromImages) return { poster: tmdbPosterFromImages };
+                return fetchOmdbFallback(fallbackTitle, fallbackYear);
+              });
+            }
+
             if (!match) {
-              return fetchOmdbFallback(f.t, f.y).then(function (omdb) {
+              return tryImagesAndOmdb("", f.t, f.y).then(function (omdb) {
                 var entry = Object.assign({}, posterCache[key] || {}, { checked: true });
                 var chosenPoster = f.parkPoster || (omdb && omdb.poster) || "";
                 if (chosenPoster) {
@@ -4341,7 +4363,7 @@
               }
 
               if (!entry.img) {
-                return fetchOmdbFallback(f.t, f.y).then(function (omdb) {
+                return tryImagesAndOmdb(match.id, f.t, f.y).then(function (omdb) {
                   if (omdb && omdb.poster) {
                     entry.img = omdb.poster;
                     f.img = omdb.poster;

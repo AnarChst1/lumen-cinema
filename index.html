@@ -2663,7 +2663,33 @@
           }
           return byTitle[key];
         }
-        function addItem(item, pageTitle, date) {
+        var ogImgEl = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
+        var pageOgPoster = ogImgEl ? resolveSourceUrl(ogImgEl.getAttribute("content") || "", sourceUrl) : "";
+
+        function extractBestPosterFromEl(rootEl) {
+          if (!rootEl) return "";
+          var imgs = rootEl.querySelectorAll("img");
+          for (var i = 0; i < imgs.length; i++) {
+            var im = imgs[i];
+            var cand = im.getAttribute("data-src") || im.getAttribute("data-lazy-src") || im.getAttribute("src") || "";
+            if (!cand && im.getAttribute("srcset")) {
+              cand = im.getAttribute("srcset").split(",")[0].trim().split(/\s+/)[0];
+            }
+            if (cand && !/^data:image/i.test(cand) && !/logo|icon|flag|placeholder|avatar|sprite/i.test(cand)) {
+              return resolveSourceUrl(cand, sourceUrl);
+            }
+          }
+          var sources = rootEl.querySelectorAll("source[srcset]");
+          for (var j = 0; j < sources.length; j++) {
+            var sCand = (sources[j].getAttribute("srcset") || "").split(",")[0].trim().split(/\s+/)[0];
+            if (sCand && !/^data:image/i.test(sCand) && !/logo|icon|flag|placeholder/i.test(sCand)) {
+              return resolveSourceUrl(sCand, sourceUrl);
+            }
+          }
+          return "";
+        }
+
+        function addItem(item, pageTitle, date, containerEl) {
           var movieLink = item.querySelector('a[href*="/baku/movies/"], a[href*="/movies/"]');
           var movieTitle = cleanText(movieLink);
           if (!movieTitle) movieTitle = pageTitle;
@@ -2677,8 +2703,10 @@
           var formatText = cleanText(formatEl) || "Not listed";
           var sessionEls = item.querySelectorAll(".showtimes_session");
           if (!sessionEls.length) sessionEls = item.querySelectorAll("[class*='session']");
-          var poster = item.querySelector("img");
-          if (poster && !film.parkPoster) film.parkPoster = resolveSourceUrl(poster.getAttribute("src") || poster.getAttribute("data-src") || "", sourceUrl);
+          if (!film.parkPoster) {
+            var foundPoster = extractBestPosterFromEl(item) || extractBestPosterFromEl(containerEl) || (pageTitle ? pageOgPoster : "");
+            if (foundPoster) film.parkPoster = foundPoster;
+          }
 
           sessionEls.forEach(function (session) {
             var timeEl = session.querySelector(".session_time");
@@ -2718,13 +2746,13 @@
             var heading = article.querySelector(".showtimesListItem_title, h1, h2, h3");
             var pageTitle = cleanText(heading).replace(/^Showtimes for\s+/i, "").replace(/\s+in Baku on\s+.*$/i, "").trim();
             var items = article.querySelectorAll(".showtimes_item");
-            items.forEach(function (item) { addItem(item, pageTitle, date); });
+            items.forEach(function (item) { addItem(item, pageTitle, date, article); });
           });
         } else {
           var fallbackItems = doc.querySelectorAll(".showtimes_item");
           fallbackItems.forEach(function (item) {
             var parentArticle = item.closest("article[data-schedule-date]");
-            addItem(item, "", parentArticle ? parentArticle.getAttribute("data-schedule-date") : dayInfo(0).key);
+            addItem(item, "", parentArticle ? parentArticle.getAttribute("data-schedule-date") : dayInfo(0).key, parentArticle);
           });
         }
         return order;
@@ -3052,7 +3080,7 @@
               if (key) {
                 film.trailerKey = key;
                 posterCache[film.t] = Object.assign({}, posterCache[film.t] || {}, { trailerKey: key });
-                save("lc_posters7", posterCache);
+                save("lc_posters9", posterCache);
               }
               if (state.trailerModal && state.trailerModal.title === film.t) {
                 state.trailerModal.key = key || "";
@@ -4057,7 +4085,7 @@
       });
 
       var OMDB_KEY = "194edec";
-      var posterCache = load("lc_posters8", {});
+      var posterCache = load("lc_posters9", {});
 
       function isOwnLanguageTitle(str) {
         if (!str) return false;
@@ -4227,7 +4255,45 @@
             })
             .catch(function () { return tryVariant(idx + 1); });
         }
-        return tryVariant(0);
+        return tryVariant(0).then(function (omdbRes) {
+          if (omdbRes && omdbRes.poster) return omdbRes;
+          // Secondary fallback: iTunes Movie Search API (no API key, supports CORS)
+          return fetch("https://itunes.apple.com/search?media=movie&limit=5&term=" + encodeURIComponent(title))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (itData) {
+              var results = (itData && itData.results) || [];
+              var target = normalizeTitle(title);
+              var best = results.find(function (x) { return normalizeTitle(x.trackName) === target; }) || results[0];
+              if (best && best.artworkUrl100) {
+                var hiRes = best.artworkUrl100.replace(/100x100bb/i, "600x900bb");
+                return Object.assign({}, omdbRes || {}, {
+                  poster: hiRes,
+                  title: (omdbRes && omdbRes.title) || best.trackName || "",
+                  plot: (omdbRes && omdbRes.plot) || best.longDescription || best.shortDescription || "",
+                  genre: (omdbRes && omdbRes.genre && omdbRes.genre.length) ? omdbRes.genre : (best.primaryGenreName ? [best.primaryGenreName] : [])
+                });
+              }
+              return omdbRes;
+            })
+            .catch(function () { return omdbRes; });
+        }).then(function (resSoFar) {
+          if (resSoFar && resSoFar.poster) return resSoFar;
+          // Tertiary fallback: English Wikipedia page summary thumbnail
+          var wikiSlug = encodeURIComponent(String(title || "").trim().replace(/\s+/g, "_"));
+          return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + wikiSlug)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (wData) {
+              var thumb = wData && ((wData.originalimage && wData.originalimage.source) || (wData.thumbnail && wData.thumbnail.source));
+              if (thumb && !/flag|logo|icon|map|commons-logo/i.test(thumb)) {
+                return Object.assign({}, resSoFar || {}, {
+                  poster: thumb,
+                  plot: (resSoFar && resSoFar.plot) || (wData.extract || "")
+                });
+              }
+              return resSoFar;
+            })
+            .catch(function () { return resSoFar; });
+        });
       }
 
       function extractOverviewForLang(movie, translations, isoCode) {
@@ -4262,8 +4328,16 @@
         }).map(function (f) {
           var key = filmCacheKey(f);
           var tmdbPromise = (TMDB_KEY && TMDB_KEY.indexOf("PASTE") !== 0)
-            ? tmdbRequest("/search/movie", "&query=" + encodeURIComponent(f.t))
-                .then(function (json) { return pickMovieMatch(json.results, f); })
+            ? tmdbRequest("/search/movie", "&include_adult=false&query=" + encodeURIComponent(f.t))
+                .then(function (json) {
+                  var m = pickMovieMatch(json.results, f);
+                  if (m) return m;
+                  if (f.altTitle && f.altTitle !== f.t) {
+                    return tmdbRequest("/search/movie", "&include_adult=false&query=" + encodeURIComponent(f.altTitle))
+                      .then(function (j2) { return pickMovieMatch(j2.results, f); });
+                  }
+                  return null;
+                })
                 .catch(function () { return null; })
             : Promise.resolve(null);
 
@@ -4396,7 +4470,7 @@
 
         if (!jobs.length) return;
         Promise.all(jobs).then(function () {
-          save("lc_posters8", posterCache);
+          save("lc_posters9", posterCache);
           if (state.view === "home" || state.view === "film") render();
         });
       }

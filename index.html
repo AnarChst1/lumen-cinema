@@ -395,6 +395,11 @@
       z-index: 3;
     }
 
+    /* Mobile filter drawer toggle: strictly hidden on desktop (>768px) */
+    .mobile-filter-toggle {
+      display: none;
+    }
+
     .filter-bar {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px 22px; margin-bottom: 24px;
@@ -684,6 +689,394 @@
       .sr { gap: 4px; }
     }
 
+    /* =====================================================================
+       MOBILE-ONLY COMFORT & BREATHING ROOM (<= 768px)
+       Desktop (> 768px) remains 100% untouched.
+       ===================================================================== */
+    @media (max-width: 768px) {
+      /* 1. Compact, clean sticky top bar */
+      .nav-wrap {
+        padding: 10px 14px;
+        gap: 8px;
+      }
+      .logo {
+        font-size: 1.15rem;
+        gap: 8px;
+      }
+      .logo-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+      .logo-sub {
+        display: none;
+      }
+      .nav-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .nav-group::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-pills {
+        padding: 3px;
+        flex-shrink: 0;
+      }
+      .nav-link {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+      #acct {
+        margin-left: auto;
+        gap: 5px !important;
+        flex-wrap: nowrap !important;
+        flex-shrink: 0;
+      }
+      .acct-chip {
+        font-size: 0.76rem;
+        padding: 3px 9px 3px 4px;
+      }
+
+      /* 2. Generous page padding */
+      .page-shell {
+        padding: 16px 16px 48px;
+      }
+
+      /* 3. Comfortable Hero card with uncluttered mobile hierarchy */
+      .hero {
+        padding: 20px 18px;
+        gap: 16px;
+        margin-bottom: 20px;
+        border-radius: var(--radius-md);
+      }
+      .hero > div:first-child {
+        order: 2;
+      }
+      .hero .poster {
+        order: 1;
+        width: 150px;
+        margin: 0 auto;
+        border-radius: var(--radius-md);
+      }
+      .hero-tag {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+        margin-bottom: 10px;
+      }
+      .hero h1 {
+        font-size: 1.5rem;
+        line-height: 1.18;
+        margin-bottom: 8px;
+      }
+      .hero p {
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin-bottom: 14px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .hero-meta {
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .meta-badge {
+        font-size: 0.76rem;
+        padding: 5px 10px;
+      }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+        min-height: 46px;
+      }
+
+      /* 4. Collapsible Filter Drawer on Mobile so movies appear immediately */
+      .mobile-filter-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 13px 16px;
+        margin-bottom: 16px;
+        background: var(--card);
+        border: 1px solid rgba(250, 204, 21, 0.28);
+        border-radius: var(--radius-md);
+        text-align: left;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      }
+      .mobile-filter-toggle-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .mobile-filter-toggle-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .mobile-filter-toggle-sub {
+        font-size: 0.76rem;
+        color: var(--accent-2);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-filter-chevron {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--accent-2);
+        background: rgba(234, 179, 8, 0.14);
+        border: 1px solid rgba(250, 204, 21, 0.3);
+        padding: 5px 10px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      .filter-bar.mobile-collapsed {
+        display: none;
+      }
+      .filter-bar {
+        padding: 16px;
+        gap: 14px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+      }
+      .filter-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .cinema-hierarchy {
+        gap: 10px;
+      }
+      .cinema-filter-group {
+        background: rgba(13, 15, 18, 0.5);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px;
+      }
+      .cinema-parent {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      /* Horizontal swipe strips for chips on mobile */
+      .branch-chips,
+      .filter-bar .chips[aria-label] {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .branch-chips::-webkit-scrollbar,
+      .filter-bar .chips[aria-label]::-webkit-scrollbar {
+        display: none;
+      }
+      .branch-chips .chip,
+      .filter-bar .chips[aria-label] .chip {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .branch-chip {
+        font-size: 0.78rem;
+        padding: 6px 11px;
+        min-height: 36px;
+      }
+      .status-pill {
+        font-size: 0.75rem;
+        padding: 6px 10px;
+      }
+
+      /* 5. Spacious 1-column horizontal movie cards on mobile (no cramped 2-col squeeze) */
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .fc {
+        display: grid;
+        grid-template-columns: 104px 1fr;
+        column-gap: 14px;
+        row-gap: 10px;
+        align-items: start;
+        padding: 14px;
+        border-radius: var(--radius-md);
+      }
+      .fc:hover {
+        transform: none;
+      }
+      .fc > div:first-child {
+        display: contents;
+      }
+      .fc .poster {
+        grid-column: 1;
+        grid-row: 1 / span 5;
+        width: 104px;
+        min-height: 152px;
+        font-size: 0.85rem;
+        padding: 8px;
+        border-radius: var(--radius-sm);
+      }
+      .fc .poster span {
+        display: none;
+      }
+      .poster-badges {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .p-badge {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+      }
+      .fc b {
+        grid-column: 2;
+        margin-top: 0;
+        font-size: 1.04rem;
+        line-height: 1.25;
+      }
+      .fc small {
+        grid-column: 2;
+        font-size: 0.8rem;
+        margin-top: -4px;
+      }
+      .fc .lang-row {
+        grid-column: 2;
+        margin-top: -2px;
+        gap: 5px;
+      }
+      .lang-tag, .plat-tag {
+        font-size: 0.68rem;
+        padding: 2px 7px;
+      }
+      .card-slots {
+        grid-column: 2;
+        gap: 6px;
+        margin-top: 2px;
+        padding-top: 8px;
+      }
+      .slot-pill {
+        font-size: 0.74rem;
+        padding: 4px 8px;
+      }
+
+      /* 6. Film details, seat map & checkout comfort */
+      .film {
+        gap: 20px;
+      }
+      .film .poster {
+        max-width: 185px;
+        margin: 0 auto;
+      }
+      .film h1 {
+        font-size: 1.65rem;
+      }
+      .film .chips .chip {
+        width: 100%;
+        text-align: left;
+      }
+      .film .chips[aria-label*="Date"] .chip,
+      .film .chips[aria-label*="Tarix"] .chip,
+      .film .chips[aria-label*="дату"] .chip {
+        width: auto;
+        flex: 1 1 calc(33.33% - 8px);
+        text-align: center;
+      }
+      #proceedSeatsBtn {
+        width: 100%;
+        min-height: 48px;
+      }
+      .box {
+        padding: 18px 16px;
+        border-radius: var(--radius-md);
+      }
+      .seats {
+        align-items: center;
+        padding: 10px 4px;
+      }
+      .sr {
+        gap: 4px;
+      }
+      .rl {
+        width: 18px;
+        font-size: 0.76rem;
+      }
+      .seat {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px 6px 3px 3px;
+        font-size: 0.68rem;
+        border-width: 1px;
+      }
+      .gap {
+        width: 14px;
+      }
+      .leg {
+        gap: 14px;
+        font-size: 0.8rem;
+      }
+      .f2 {
+        grid-template-columns: 1fr;
+      }
+      .tk {
+        padding: 18px 16px;
+        gap: 16px;
+        border-radius: var(--radius-md);
+      }
+      .qr {
+        width: 150px;
+        height: 150px;
+      }
+      .auth {
+        margin: 12px auto;
+      }
+      .modal-backdrop {
+        padding: 14px;
+      }
+      .modal-card {
+        padding: 18px;
+      }
+      .cred {
+        padding: 18px 16px 26px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .fc {
+        grid-template-columns: 92px 1fr;
+        column-gap: 12px;
+        padding: 12px;
+      }
+      .fc .poster {
+        width: 92px;
+        min-height: 136px;
+      }
+      .seat {
+        width: 21px;
+        height: 21px;
+        font-size: 0.62rem;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -887,6 +1280,9 @@
           bookTicketsFrom: "Book Tickets • from",
           watchTrailer: "▶ Watch Trailer",
           watchOfficialTrailer: "▶ Watch Official Trailer",
+          filtersBtn: "Filters & Venues",
+          showFilters: "Open",
+          hideFilters: "Done",
           branchLabel: "Baku Cinema Venue",
           allBranches: "All Baku Cinemas",
           platformFilterLabel: "Screening Format",
@@ -1031,6 +1427,9 @@
           bookTicketsFrom: "Bilet al • başlanğıc",
           watchTrailer: "▶ Treylerə Bax",
           watchOfficialTrailer: "▶ Rəsmi Treylerə Bax",
+          filtersBtn: "Filtrlər və Kinoteatrlar",
+          showFilters: "Aç",
+          hideFilters: "Hazır",
           branchLabel: "Bakı Kinoteatrı",
           allBranches: "Bütün Bakı Kinoteatrları",
           platformFilterLabel: "Nümayiş Formatı",
@@ -1175,6 +1574,9 @@
           bookTicketsFrom: "Купить билет • от",
           watchTrailer: "▶ Трейлер",
           watchOfficialTrailer: "▶ Смотреть трейлер",
+          filtersBtn: "Фильтры и кинотеатры",
+          showFilters: "Открыть",
+          hideFilters: "Готово",
           branchLabel: "Кинотеатр в Баку",
           allBranches: "Все кинотеатры Баку",
           platformFilterLabel: "Формат показа",
@@ -1374,6 +1776,7 @@
         view: "home",
         cinema: "All",
         branch: "All",
+        mobileFiltersOpen: false,
         highlightFilmId: null,
         platform: "All",
         genre: "All",
@@ -2751,6 +3154,15 @@
         renderModal();
       }
 
+      function getActiveFilterSummary() {
+        var venueTxt = state.branch !== "All"
+          ? getBranchLabel(state.branch)
+          : (state.cinema !== "All" ? state.cinema : t("allBranches"));
+        var fmtTxt = state.platform !== "All" ? state.platform : t("allPlatforms");
+        var genreTxt = state.genre !== "All" ? translateGenre(state.genre) : t("allGenre");
+        return venueTxt + " • " + fmtTxt + " • " + genreTxt;
+      }
+
       function viewHome() {
         if (state.loadingSchedule && !state.films.length) {
           return '<div class="grid">' +
@@ -2836,7 +3248,14 @@
             renderPoster(featured, false) +
           '</section>'
         ) : "") +
-        '<div class="filter-bar">' +
+        '<button type="button" class="mobile-filter-toggle" id="toggleMobileFilters" aria-expanded="' + (state.mobileFiltersOpen ? "true" : "false") + '">' +
+          '<span class="mobile-filter-toggle-left">' +
+            '<span class="mobile-filter-toggle-title">' + esc(t("filtersBtn")) + '</span>' +
+            '<span class="mobile-filter-toggle-sub">' + esc(getActiveFilterSummary()) + '</span>' +
+          '</span>' +
+          '<span class="mobile-filter-chevron">' + esc(state.mobileFiltersOpen ? t("hideFilters") : t("showFilters")) + '</span>' +
+        '</button>' +
+        '<div class="filter-bar' + (state.mobileFiltersOpen ? "" : " mobile-collapsed") + '">' +
           '<div class="filter-top">' +
             '<div class="cinema-hierarchy">' +
               '<span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:4px">' + esc(t("branchLabel")) + '</span>' +
@@ -3440,7 +3859,10 @@
         if (!btn) return;
         var ds = btn.dataset;
 
-        if (btn.id === "refreshScheduleBtn") {
+        if (btn.id === "toggleMobileFilters") {
+          state.mobileFiltersOpen = !state.mobileFiltersOpen;
+          render();
+        } else if (btn.id === "refreshScheduleBtn") {
           state.loadingSchedule = true;
           state.scheduleMode = "refreshing";
           render();

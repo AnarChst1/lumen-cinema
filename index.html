@@ -2972,7 +2972,7 @@
           : "";
         return '<div class="poster" style="background:linear-gradient(160deg,' + film.a + "," + film.b + ')">' +
           badgesHtml +
-          (film.img ? '<img src="' + esc(film.img) + '" alt="' + esc(displayTitle) + '" onerror="this.remove()">' : '') +
+          (film.img ? '<img src="' + esc(film.img) + '" alt="' + esc(displayTitle) + '" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
           '<span>' + esc(displayTitle) + '</span>' +
           "</div>";
       }
@@ -4007,12 +4007,28 @@
       var OMDB_KEY = "194edec";
       var posterCache = load("lc_posters8", {});
 
+      function isOwnLanguageTitle(str) {
+        if (!str) return false;
+        // Reject Cyrillic (Russian localized titles) when keeping film's own original/EN/AZ/TR title
+        if (/[\u0400-\u04FF]/.test(str)) return false;
+        return true;
+      }
+
       function getFilmDisplayTitle(film) {
         if (!film) return "";
-        if (state.lang === "az" && film.title_az) return film.title_az;
-        if (state.lang === "ru" && film.title_ru) return film.title_ru;
-        if (state.lang === "en" && film.title_en) return film.title_en;
-        return film.origTitle || film.altTitle || film.t || "";
+        var candidates = [
+          film.origTitle,
+          film.altTitle,
+          film.t,
+          film.title_en,
+          film.title_az,
+          film.title_tr
+        ];
+        for (var i = 0; i < candidates.length; i++) {
+          var cand = String(candidates[i] || "").trim();
+          if (cand && isOwnLanguageTitle(cand)) return cand;
+        }
+        return String(film.origTitle || film.t || "").trim();
       }
 
       function filmCacheKey(film) {
@@ -4094,6 +4110,12 @@
           });
           return plausible[0];
         }
+        var qTokens = String(film.t || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) { return w.length > 2; });
+        var anyOverlap = list.filter(function (item) {
+          var blob = (((item.title || "") + " " + (item.original_title || "")).toLowerCase());
+          return qTokens.some(function (tok) { return blob.indexOf(tok) > -1; });
+        });
+        if (anyOverlap.length) return anyOverlap[0];
         return null;
       }
 
@@ -4184,7 +4206,7 @@
       function loadPosters() {
         var jobs = state.films.filter(function (f) {
           var c = posterCache[filmCacheKey(f)];
-          return !c || (!c.img && !f.parkPoster) || c.checked !== true;
+          return !c || !c.img || c.checked !== true;
         }).map(function (f) {
           var key = filmCacheKey(f);
           var tmdbPromise = (TMDB_KEY && TMDB_KEY.indexOf("PASTE") !== 0)
@@ -4232,26 +4254,31 @@
               var vids = triple[2];
               var entry = Object.assign({}, posterCache[key] || {}, { id: match.id, checked: true });
 
-              var origT = (details && details.original_title) || match.original_title || f.t;
-              var titleEn = extractTitleForLang(details || match, tr, "en") || match.title || f.t;
-              var titleAz = extractTitleForLang(null, tr, "az");
-              var titleRu = extractTitleForLang(null, tr, "ru");
+              var rawOrig = (details && details.original_title) || match.original_title || f.t;
+              var rawEn = extractTitleForLang(details || match, tr, "en") || match.title || f.t;
+              var rawAz = extractTitleForLang(null, tr, "az");
+              var rawTr = extractTitleForLang(null, tr, "tr");
+              var origLangCode = (details && details.original_language) || match.original_language || f.origLang || "";
 
-              entry.origTitle = origT;
-              f.origTitle = origT;
-              entry.title_en = titleEn;
-              f.title_en = titleEn;
-              entry.title_az = titleAz;
-              f.title_az = titleAz;
-              entry.title_ru = titleRu;
-              f.title_ru = titleRu;
+              var ownTitle = (origLangCode === "tr" && isOwnLanguageTitle(rawTr)) ? rawTr
+                : (origLangCode === "az" && isOwnLanguageTitle(rawAz)) ? rawAz
+                : isOwnLanguageTitle(rawOrig) ? rawOrig
+                : isOwnLanguageTitle(rawEn) ? rawEn
+                : isOwnLanguageTitle(f.t) ? f.t
+                : (rawOrig || rawEn || f.t);
 
-              if (f.parkPoster) {
-                entry.img = f.parkPoster;
-                f.img = f.parkPoster;
-              } else if (match.poster_path) {
+              entry.origTitle = ownTitle;
+              f.origTitle = ownTitle;
+              if (isOwnLanguageTitle(rawEn)) { entry.title_en = rawEn; f.title_en = rawEn; }
+              if (isOwnLanguageTitle(rawAz)) { entry.title_az = rawAz; f.title_az = rawAz; }
+              if (isOwnLanguageTitle(rawTr)) { entry.title_tr = rawTr; f.title_tr = rawTr; }
+
+              if (match.poster_path) {
                 entry.img = "https://image.tmdb.org/t/p/w500" + match.poster_path;
                 f.img = entry.img;
+              } else if (f.parkPoster) {
+                entry.img = f.parkPoster;
+                f.img = f.parkPoster;
               }
 
               if (match.popularity) { entry.popularity = match.popularity; f.popularity = match.popularity; }

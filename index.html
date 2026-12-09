@@ -1373,7 +1373,7 @@
           syncingPark: "Syncing Baku cinema schedule...",
           updatingPark: "Baku Cinemas • Updating...",
           refreshingPark: "Refreshing Baku cinema schedule...",
-          liveParkPrefix: "Live • Park Cinema Function",
+          liveParkPrefix: "Live • Baku Cinemas Schedule",
           liveTmdbPrefix: "Live • TMDB Now Playing Baku",
           filmsWord: "films",
           cachedSchedule: "Baku Cinemas • Cached Schedule",
@@ -1520,7 +1520,7 @@
           syncingPark: "Bakı kinoteatr cədvəli sinxronlaşdırılır...",
           updatingPark: "Bakı Kinoteatrları • Yenilənir...",
           refreshingPark: "Bakı kinoteatr cədvəli yenilənir...",
-          liveParkPrefix: "Canlı • Park Cinema Cədvəli",
+          liveParkPrefix: "Canlı • Bakı Kinoteatr Cədvəli",
           liveTmdbPrefix: "Canlı • TMDB İndi Ekranda Bakı",
           filmsWord: "film",
           cachedSchedule: "Bakı Kinoteatrları • Keşlənmiş Cədvəl",
@@ -1667,7 +1667,7 @@
           syncingPark: "Синхронизация расписания кинотеатров Баку...",
           updatingPark: "Кинотеатры Баку • Обновление...",
           refreshingPark: "Обновление расписания кинотеатров Баку...",
-          liveParkPrefix: "Онлайн • Расписание Park Cinema",
+          liveParkPrefix: "Онлайн • Расписание кинотеатров Баку",
           liveTmdbPrefix: "Онлайн • Сейчас в прокате TMDB Баку",
           filmsWord: "фильмов",
           cachedSchedule: "Кинотеатры Баку • Кэш расписания",
@@ -1883,20 +1883,34 @@
         var hall = String(rawHall || "").replace(/\s+/g, " ").trim();
         if (!hall || /^regular$/i.test(hall) || /^hall not listed$/i.test(hall)) {
           var plat = normalizePlatform(rawFormat, hall);
-          return plat !== "Not listed" ? (plat + " Hall") : "Hall not listed";
+          return plat !== "Not listed" ? (plat + " Hall") : "Standard Hall";
         }
         return hall;
       }
 
+      var DEFAULT_HALL_PRICES = {
+        IMAX: 18,
+        VIP: 25,
+        "4DX": 20,
+        "3D": 12,
+        "2D": 10
+      };
+
       function isSlotBookable(slot) {
-        return !!(slot && slot.hall && slot.hall !== "Hall not listed" && typeof slot.price === "number" && slot.price > 0);
+        return !!(slot && typeof slot.price === "number" && slot.price > 0);
       }
 
       function calculateTierPrice(hallName, formatName, timeStr, explicitPrice) {
         if (typeof explicitPrice === "number" && !isNaN(explicitPrice) && explicitPrice > 0) {
           return explicitPrice;
         }
-        return 0;
+        var plat = normalizePlatform(formatName, hallName);
+        if (DEFAULT_HALL_PRICES[plat]) return DEFAULT_HALL_PRICES[plat];
+        var upperHall = String(hallName || "").toUpperCase();
+        for (var k in DEFAULT_HALL_PRICES) {
+          if (upperHall.indexOf(k) > -1) return DEFAULT_HALL_PRICES[k];
+        }
+        return DEFAULT_HALL_PRICES["2D"];
       }
 
       function getScheduleStatusText() {
@@ -2717,7 +2731,7 @@
       }
 
       function fetchParkFunction() {
-        return fetch("/.netlify/functions/park").then(function (res) {
+        return fetch("/park").then(function (res) {
           if (!res.ok) throw new Error("Function HTTP " + res.status);
           return res.json();
         }).then(function (data) {
@@ -3010,7 +3024,7 @@
           : "";
         return '<div class="poster" style="background:linear-gradient(160deg,' + film.a + "," + film.b + ')">' +
           badgesHtml +
-          '<img src="' + esc(srcUrl) + '" alt="' + esc(displayTitle) + '" loading="lazy" onerror="if(this.dataset.fb!==\'1\'){this.dataset.fb=\'1\';this.src=this.dataset.fallback;}else{this.style.display=\'none\';}" data-fallback="' + esc(fallbackUrl) + '">' +
+          '<img src="' + esc(srcUrl) + '" alt="' + esc(displayTitle) + '" onerror="if(this.dataset.fb!==\'1\'){this.dataset.fb=\'1\';this.src=this.dataset.fallback;}else{this.style.display=\'none\';}" data-fallback="' + esc(fallbackUrl) + '">' +
           '<span>' + esc(displayTitle) + '</span>' +
           "</div>";
       }
@@ -4271,8 +4285,8 @@
 
             if (!match) {
               return tryImagesAndOmdb("", f.t, f.y).then(function (omdb) {
-                var entry = Object.assign({}, posterCache[key] || {}, { checked: true });
                 var chosenPoster = f.parkPoster || (omdb && omdb.poster) || "";
+                var entry = Object.assign({}, posterCache[key] || {}, { checked: !!chosenPoster });
                 if (chosenPoster) {
                   entry.img = chosenPoster;
                   f.img = chosenPoster;
@@ -4367,6 +4381,9 @@
                   if (omdb && omdb.poster) {
                     entry.img = omdb.poster;
                     f.img = omdb.poster;
+                    entry.checked = true;
+                  } else {
+                    entry.checked = false;
                   }
                   posterCache[key] = entry;
                 });

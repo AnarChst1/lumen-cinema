@@ -2725,22 +2725,7 @@
       }
 
       function fetchParkFunction() {
-        return fetch("/.netlify/functions/park").then(function (res) {
-          if (!res.ok) throw new Error("Function HTTP " + res.status);
-          return res.json();
-        }).then(function (data) {
-          var pages = (data && data.pages) || [];
-          syncVenueGroups(data && data.venuesDiscovered);
-          var lists = pages.filter(function (pg) {
-            return pg && pg.html && pg.source !== "kinoafisha-directory";
-          }).map(function (pg) {
-            if (pg.source === "kinoafisha") {
-              return parseKinoafishaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
-            }
-            return parseParkCinemaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
-          });
-          return mergeMovieLists(lists);
-        });
+        return Promise.resolve([]);
       }
 
       function fetchLiveNowPlayingFromTmdb() {

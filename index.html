@@ -1144,8 +1144,7 @@
         { cinema: "Park Cinema", branches: ["Park Bulvar", "Flame Towers", "Metropark", "Deniz Mall"] },
         { cinema: "CinemaPlus", branches: ["CinemaPlus 28 Mall", "CinemaPlus Aygun Mall", "CinemaPlus Azerbaijan Cinema", "CinemaPlus Ganjlik Mall", "CinemaPlus Deniz Mall", "CinemaPlus Nizami", "CinemaPlus Bakıxanov Mall", "CinemaPlus Amburan Mall"] },
         { cinema: "Nizami Cinema", branches: ["Nizami"] },
-        { cinema: "Cinema Landmark", branches: ["Cinema Landmark"] },
-        { cinema: "Other Cinemas", branches: ["Broadway Private Cinema Club", "Dostlug", "Kino Klub", "Mini Cinema", "Sevinc Mall"] }
+        { cinema: "Cinema Landmark", branches: ["Cinema Landmark"] }
       ];
       var BAKU_CINEMAS = CINEMA_GROUPS.reduce(function (all, group) {
         return all.concat(group.branches);
@@ -1202,14 +1201,7 @@
           "amburan mall": "CinemaPlus Amburan Mall",
           "cinemaplus amburan mall": "CinemaPlus Amburan Mall",
           "cinema landmark": "Cinema Landmark",
-          "landmark": "Cinema Landmark",
-          "broadway": "Broadway Private Cinema Club",
-          "broadway private cinema club": "Broadway Private Cinema Club",
-          "dostlug": "Dostlug",
-          "dostluq": "Dostlug",
-          "kino klub": "Kino Klub",
-          "mini cinema": "Mini Cinema",
-          "sevinc mall": "Sevinc Mall"
+          "landmark": "Cinema Landmark"
         };
         return aliases[k] || raw;
       }
@@ -1223,11 +1215,11 @@
         for (var i = 0; i < CINEMA_GROUPS.length; i++) {
           if (CINEMA_GROUPS[i].branches.indexOf(canon) > -1) return CINEMA_GROUPS[i].cinema;
         }
-        return "Other Cinemas";
+        return "CinemaPlus";
       }
 
       function getBranchLabel(branchName) {
-        return String(branchName || "").replace(/^CinemaPlus\s+/, "").replace(/^Other Cinemas\s+·\s+/, "");
+        return String(branchName || "").replace(/^CinemaPlus\s+/, "");
       }
 
       function syncVenueGroups(venues) {
@@ -2250,7 +2242,7 @@
         var pal = PALETTES[idx % PALETTES.length];
         var slots = (raw.slots || []).map(function (sl) {
           var branch = canonicalBranchName(sl.branch || "");
-          var cinema = getCinemaForBranch(branch) !== "Other Cinemas" || !sl.cinema ? getCinemaForBranch(branch) : sl.cinema;
+          var cinema = sl.cinema || getCinemaForBranch(branch);
           var plat = normalizePlatform(sl.format, sl.hall);
           var hall = sanitizeHallForBranch(branch, sl.hall, sl.format);
           var time = sl.time || "";
@@ -2453,7 +2445,7 @@
                 var dateMatch = String(obj.date || obj.calendarDate || obj.dateOfDay || "").match(/(\d{4}-\d{2}-\d{2})/);
                 var slotDate = dateMatch ? dateMatch[1] : dayInfo(0).key;
                 var brName = canonicalBranchName(defaultBranch || obj.cinemaTitle || obj.branch || obj.cinema || "");
-                var cinemaName = getCinemaForBranch(brName) !== "Other Cinemas" || !defaultCinema ? getCinemaForBranch(brName) : defaultCinema;
+                var cinemaName = defaultCinema || getCinemaForBranch(brName);
                 var rawFmt = obj.type || obj.format || "";
                 var rawHall = obj.hallTitle || obj.hallName || obj.hall || obj.hallType || "";
                 var detFmt = detectFormatFromText(rawFmt, rawHall + " " + (obj.hallType || ""));
@@ -2561,7 +2553,7 @@
           var priceMatch = txt.match(/\b(\d{1,2})\s*(AZN|₼)\b/i);
           var imgEl = row.querySelector("img");
           var branchName = canonicalBranchName(defaultBranch || "");
-          var cinemaName = getCinemaForBranch(branchName) !== "Other Cinemas" || !defaultCinema ? getCinemaForBranch(branchName) : defaultCinema;
+          var cinemaName = defaultCinema || getCinemaForBranch(branchName);
           var detectedFmt = detectFormatFromText((fmtMatch ? fmtMatch[0] : "") + " " + txt, hallMatch ? hallMatch[0] : "");
           var plat = detectedFmt !== "Not listed" ? normalizePlatform(detectedFmt, hallMatch ? hallMatch[0] : "") : (fmtMatch ? normalizePlatform(fmtMatch[0], hallMatch ? hallMatch[0] : "") : "Not listed");
           var hallName = hallMatch ? sanitizeHallForBranch(branchName, hallMatch[0], plat) : "Hall not listed";
@@ -2608,7 +2600,7 @@
                       if (!tm) return;
                       var tStr = tm[0];
                       var brName = canonicalBranchName(defaultBranch || s.branch || s.cinemaName || s.cinema || "");
-                      var cinemaName = getCinemaForBranch(brName) !== "Other Cinemas" || !defaultCinema ? getCinemaForBranch(brName) : defaultCinema;
+                      var cinemaName = defaultCinema || getCinemaForBranch(brName);
                       var rawFormat = s.type || s.format || "";
                       var rawHall = s.hallTitle || s.hallName || s.hall || s.hallType || "";
                       var detectedJsonFmt = detectFormatFromText(rawFormat, rawHall + " " + (s.hallType || ""));
@@ -2699,7 +2691,7 @@
 
           var cinemaLink = item.querySelector(".showtimesCinema_name a, .showtimesCinema_info a, a[href*='/baku/cinema/']");
           var branch = canonicalBranchName(cleanText(cinemaLink) || defaultBranch || "");
-          var cinema = getCinemaForBranch(branch) !== "Other Cinemas" || !defaultCinema ? getCinemaForBranch(branch) : defaultCinema;
+          var cinema = defaultCinema || getCinemaForBranch(branch);
           var formatEl = item.querySelector(".showtimes_formatGroup, .showtimes_format");
           var formatText = cleanText(formatEl) || "Not listed";
           var sessionEls = item.querySelectorAll(".showtimes_session");

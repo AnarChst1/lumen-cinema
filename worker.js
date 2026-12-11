@@ -21,9 +21,9 @@ function classifyCinema(name) {
   const n = String(name || "").toLowerCase();
   if (n.indexOf("park cinema") === 0) return "Park Cinema";
   if (n.indexOf("cinemaplus") === 0 || n === "bakixanov mall") return "CinemaPlus";
-  if (n === "nizami") return "Nizami Cinema";
+  if (n === "nizami" || n.indexOf("nizami cinema") === 0) return "Nizami Cinema";
   if (n.indexOf("landmark") > -1) return "Cinema Landmark";
-  return "Other Cinemas";
+  return "CinemaPlus";
 }
 
 function extractPriceFromText(text, formatOrHall) {
@@ -115,9 +115,6 @@ async function runParkScraper() {
       let branch = cinema === "Park Cinema"
         ? name.replace(/^Park Cinema\s+/i, "")
         : (cinema === "CinemaPlus" && name === "Bakıxanov Mall" ? "CinemaPlus Bakıxanov Mall" : name);
-      if (cinema === "Other Cinemas" && branch === "Deniz Mall") {
-        branch = "Other Cinemas · Deniz Mall";
-      }
       discovered.push({ cinema, branch, source: "kinoafisha", url: normalizedUrl });
     }
   }

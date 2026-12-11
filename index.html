@@ -9,18 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0d0f12;
-      --bg-elevated: #141820;
-      --card: #191e28;
-      --card-hover: #212836;
+      --bg: #0b0d11;
+      --bg-elevated: #131720;
+      --card: #181d28;
+      --card-hover: #1f2634;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(248, 250, 252, 0.1);
+      --muted: #a8b5c7;
+      --border: rgba(248, 250, 252, 0.11);
       --accent: #eab308;
       --accent-dark: #ca8a04;
       --accent-2: #facc15;
       --accent-ink: #111317;
-      --accent-glow: rgba(234, 179, 8, 0.24);
+      --accent-glow: rgba(234, 179, 8, 0.2);
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -60,18 +60,8 @@
 
     body::before,
     body::after {
-      content: "";
-      position: fixed;
-      top: 68px;
-      bottom: 0;
-      width: 2px;
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.3), rgba(248, 250, 252, 0.07), rgba(250, 204, 21, 0.24));
-      pointer-events: none;
-      z-index: 5;
-      animation: railGlow 6s ease-in-out infinite alternate;
+      display: none;
     }
-    body::before { left: clamp(10px, 1.5vw, 24px); }
-    body::after { right: clamp(10px, 1.5vw, 24px); animation-delay: 3s; }
 
     h1, h2, h3, h4, .brand-font {
       font-family: "Rubik", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -86,16 +76,15 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      color: var(--accent-2);
+      color: #e2e8f0;
       text-decoration: none;
-      font-weight: 600;
-      border-bottom: 1px dashed rgba(250, 204, 21, 0.45);
+      font-weight: 500;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.24);
       transition: color 0.22s ease, border-color 0.22s ease;
     }
     .addr-link:hover {
-      color: #fef08a;
-      border-bottom-color: #fef08a;
-      text-decoration: underline;
+      color: var(--accent-2);
+      border-bottom-color: var(--accent-2);
     }
 
     header {
@@ -368,7 +357,7 @@
     }
     .hero h1 { animation: slideInLeft 0.75s var(--ease-cinema) 0.22s both; }
     .hero p {
-      color: var(--muted); max-width: 66ch; margin-bottom: 18px; font-size: 1rem;
+      color: #cbd5e1; max-width: 52ch; margin-bottom: 18px; font-size: 1.02rem; line-height: 1.62;
       animation: slideInLeft 0.75s var(--ease-cinema) 0.32s both;
     }
     .hero-meta {
@@ -391,9 +380,9 @@
       background: rgba(234, 179, 8, 0.1);
     }
     .meta-badge.platform {
-      border-color: rgba(56, 189, 248, 0.36);
-      color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.12);
+      border-color: rgba(248, 250, 252, 0.16);
+      color: #e2e8f0;
+      background: rgba(248, 250, 252, 0.06);
     }
     .hero .poster {
       width: 230px; aspect-ratio: 2 / 3; box-shadow: 0 22px 44px rgba(0, 0, 0, 0.58);
@@ -451,12 +440,12 @@
     .branch-chips { margin: 0; }
     .branch-chip { min-height: 36px; padding: 7px 11px; font-size: 0.8rem; }
     .chip.has-film:not([aria-pressed="true"]) {
-      color: #bbf7d0;
-      background: rgba(34, 197, 94, 0.18);
-      border-color: rgba(74, 222, 128, 0.75);
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.12), 0 5px 16px rgba(34, 197, 94, 0.14);
+      color: #e2e8f0;
+      background: #171c26;
+      border-color: rgba(250, 204, 21, 0.28);
+      box-shadow: none;
     }
-    .chip.has-film:not([aria-pressed="true"]):hover { background: rgba(34, 197, 94, 0.28); color: #dcfce7; }
+    .chip.has-film:not([aria-pressed="true"]):hover { background: var(--card-hover); border-color: rgba(250, 204, 21, 0.5); color: #ffffff; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; margin-top: 8px; }
     .fc {
@@ -507,7 +496,7 @@
 
     .fc b { display: block; margin-top: 12px; font-size: 1.06rem; color: var(--text); transition: color 0.25s ease; }
     .fc:hover b { color: var(--accent-2); }
-    .fc small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+    .fc small { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
     .lang-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
     .lang-tag {
       font-size: 0.71rem; font-weight: 700; letter-spacing: 0.02em;
@@ -517,11 +506,11 @@
       color: var(--accent-2);
     }
     .plat-tag {
-      font-size: 0.71rem; font-weight: 700; letter-spacing: 0.02em;
-      padding: 2px 7px; border-radius: 6px;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: #7dd3fc;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em;
+      padding: 2px 8px; border-radius: 6px;
+      background: rgba(248, 250, 252, 0.06);
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      color: #e2e8f0;
     }
     .card-slots {
       display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px;
@@ -1150,9 +1139,9 @@
           profileGuestNote: "Sign in or register to save a custom profile picture.",
           editPfpTooltip: "Change profile picture",
           venueCount: "venues",
-          greenHint: "Green options currently have scheduled movies. Gray venues have no movies planned right now.",
+          greenHint: "Highlighted venues currently have scheduled movies.",
           filmFilterPrompt: "Select a cinema, branch, format, or language above to reveal available showtimes.",
-          filmGreenHint: "Green options have available showtimes on this date.",
+          filmGreenHint: "Highlighted options have available showtimes on this date.",
           allLanguages: "All Languages",
           showAllTimes: "Show all showtimes",
           priceUnavailable: "Price on request",
@@ -1393,26 +1382,6 @@
         if (dataUrl) avatars[userObj.id] = dataUrl;
         else delete avatars[userObj.id];
         save("lc_user_avatars", avatars);
-      }
-
-      function syncAvatarFromAuthUser(authUser) {
-        if (!authUser || !authUser.id) return "";
-        var metaAvatar = (authUser.user_metadata && authUser.user_metadata.avatar_url) || "";
-        if (metaAvatar) {
-          setUserAvatarData({ id: authUser.id, isGuest: false }, metaAvatar);
-        }
-        return metaAvatar;
-      }
-
-      function saveAvatarToSupabase(dataUrl) {
-        if (!session || !session.access_token || isGuestUser()) return Promise.resolve();
-        return refreshSessionIfNeeded().then(function () {
-          return supabaseRequest("/auth/v1/user", {
-            method: "PUT",
-            tok: session.access_token,
-            body: { data: { avatar_url: dataUrl || "" } }
-          });
-        }).catch(function () {});
       }
 
       function syncAvatarFromAuthUser(authUser) {
@@ -1812,10 +1781,10 @@
       function detectFormatFromText(text, hallText) {
         var blob = String(text || "") + " " + String(hallText || "");
         if (/\bvip\b/i.test(blob)) return "VIP";
-        if (/\bimax\b/i.test(blob)) return "IMAX";
-        if (/\b4dx\b/i.test(blob)) return "4DX";
-        if (/_?3d\b/i.test(blob)) return "3D";
-        if (/_?2d\b/i.test(blob)) return "2D";
+        if (/\bimax\b/.test(blob)) return "IMAX";
+        if (/\b4dx\b/.test(blob)) return "4DX";
+        if (/_?3d\b/.test(blob)) return "3D";
+        if (/_?2d\b/.test(blob)) return "2D";
         return "Not listed";
       }
 
@@ -2468,7 +2437,6 @@
                       var branchHasFilm = branchHasMoviesPlanned(group, b);
                       return '<button class="chip branch-chip' + (branchHasFilm ? ' has-film' : '') + '" data-branch="' + esc(b) + '" aria-pressed="' + (state.branch === b) + '">' +
                         esc(getBranchLabel(b)) +
-                        '<small>' + renderBranchAddressLink(b, false) + '</small>' +
                       '</button>';
                     }).join("") +
                   '</div>' +
@@ -2517,8 +2485,10 @@
                 renderPoster(f, true) +
                 '<b>' + esc(getFilmDisplayTitle(f)) + '</b>' +
                 '<small>' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + '</small>' +
-                '<div class="lang-row">' + plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") + '</div>' +
-                '<div class="lang-row">' + langs.map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") + '</div>' +
+                '<div class="lang-row">' +
+                  plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") +
+                  langs.slice(0, 3).map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") +
+                '</div>' +
               '</div>' +
               '<div class="card-slots">' +
                 previewSlots.map(function (sl) {

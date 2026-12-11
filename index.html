@@ -1141,6 +1141,7 @@
           showAllTimes: "Show all showtimes",
           priceUnavailable: "Price on request",
           priceUnavailableSource: "Price not listed for this session",
+          notListed: "Not listed",
           footerCred: "Lumen Cinema Baku — Baku cinema venues (Park Cinema & CinemaPlus branches), verified hall pricing, screening formats & languages, live TMDB metadata & trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB."
         },
         az: {
@@ -1294,6 +1295,7 @@
           showAllTimes: "Bütün seansları göstər",
           priceUnavailable: "Sorğu əsasında",
           priceUnavailableSource: "Bu seans üçün qiymət göstərilməyib",
+          notListed: "Göstərilməyib",
           footerCred: "Lumen Cinema Baku — Bakı kinoteatrları (Park Cinema və CinemaPlus filialları), zal qiymətləri, nümayiş formatları və dilləri, TMDB məlumatları və treylerlər, Qonaq Rejimi, EN/AZ/RU interfeys və Supabase bilet sifarişləri. Bu məhsul TMDB API istifadə edir, lakin TMDB tərəfindən təsdiqlənməyib."
         },
         ru: {
@@ -1447,6 +1449,7 @@
           showAllTimes: "Показать все сеансы",
           priceUnavailable: "По запросу",
           priceUnavailableSource: "Цена для этого сеанса не указана",
+          notListed: "Не указан",
           footerCred: "Lumen Cinema Baku — кинотеатры Баку (Park Cinema и CinemaPlus), цены залов, форматы и языки показов, данные TMDB и трейлеры, гостевой режим, интерфейс EN/AZ/RU и бронирование через Supabase. Этот продукт использует TMDB API, но не одобрен и не сертифицирован TMDB."
         }
       };
@@ -1507,7 +1510,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
 
       var initialSession = load("lc_sb", null);
-      var cachedLive = load("lc_cinema_live_v12", null);
+      var cachedLive = load("lc_cinema_live_v13", null);
 
       var state = {
         lang: initialLang,
@@ -1639,6 +1642,52 @@
           return plat !== "Not listed" ? (plat + " Hall") : "Standard Hall";
         }
         return hall;
+      }
+
+      function localizeHallName(rawHall) {
+        var h = String(rawHall || "").replace(/\s+/g, " ").trim();
+        if (!h || /^hall not listed$/i.test(h)) {
+          if (state.lang === "ru") return "Зал не указан";
+          if (state.lang === "az") return "Zal göstərilməyib";
+          return "Hall not listed";
+        }
+        var zalMatch = h.match(/^Zal\s*:?\s*(.+)$/i);
+        if (zalMatch) {
+          var name = zalMatch[1].trim();
+          if (state.lang === "ru") return "Зал " + name;
+          if (state.lang === "az") return "Zal " + name;
+          return "Hall " + name;
+        }
+        var hallMatch = h.match(/^(.+?)\s+Hall$/i);
+        if (hallMatch) {
+          var prefix = hallMatch[1].trim();
+          if (/^standard$/i.test(prefix)) {
+            if (state.lang === "ru") return "Стандартный зал";
+            if (state.lang === "az") return "Standart zal";
+            return "Standard Hall";
+          }
+          if (state.lang === "ru") return prefix + " зал";
+          if (state.lang === "az") return prefix + " zal";
+          return prefix + " Hall";
+        }
+        return h;
+      }
+
+      function displayLang(lg) {
+        return (!lg || lg === "Not listed") ? t("notListed") : lg;
+      }
+
+      function displayPlatform(pl) {
+        return (!pl || pl === "Not listed") ? t("notListed") : pl;
+      }
+
+      function formatRuntime(lenStr) {
+        var s = String(lenStr || "").trim();
+        var m = s.match(/^(\d+)h\s*(\d+)m$/i);
+        if (!m) return s;
+        if (state.lang === "az") return m[1] + "s " + m[2] + "d";
+        if (state.lang === "ru") return m[1] + " ч " + m[2] + " мин";
+        return s;
       }
 
       var DEFAULT_HALL_PRICES = { IMAX: 18, VIP: 25, "4DX": 20, "3D": 12, "2D": 10 };
@@ -2161,7 +2210,10 @@
                 var tStr = tm ? tm[1] : "";
                 var dateMatch = String(obj.date || obj.calendarDate || obj.dateOfDay || "").match(/(\d{4}-\d{2}-\d{2})/);
                 var slotDate = dateMatch ? dateMatch[1] : dayInfo(0).key;
-                var brName = canonicalBranchName(defaultBranch || obj.cinemaTitle || obj.branch || obj.cinema || "");
+                var objBranchRaw = obj.cinemaTitle || obj.branch || obj.cinema || "";
+                var objBranchCanon = canonicalBranchName(objBranchRaw);
+                if (defaultBranch && objBranchCanon && objBranchCanon !== defaultBranch) { idx = end + 1; continue; }
+                var brName = objBranchCanon || canonicalBranchName(defaultBranch || "");
                 var cinemaName = getCinemaForBranch(brName);
                 if (!cinemaName) { idx = end + 1; continue; }
                 var rawFmt = obj.type || obj.format || "";
@@ -2360,10 +2412,23 @@
             if (item.genres && item.genres.length && !merged[k].genres.length) merged[k].genres = item.genres.slice();
             if (item.popularity && item.popularity > merged[k].popularity) merged[k].popularity = item.popularity;
             (item.slots || []).forEach(function (sl) {
-              var exists = merged[k].slots.some(function (x) {
-                return x.date === sl.date && x.time === sl.time && x.cinema === sl.cinema && x.branch === sl.branch && x.hall === sl.hall;
-              });
-              if (!exists) merged[k].slots.push(sl);
+              var isGenericHall = function (h) {
+                return !h || /^(2D|3D|IMAX|VIP|4DX|Standard)\s+Hall$/i.test(String(h).trim()) || /^Hall not listed$/i.test(String(h).trim());
+              };
+              var existingIdx = -1;
+              for (var xi = 0; xi < merged[k].slots.length; xi++) {
+                var x = merged[k].slots[xi];
+                if (x.date === sl.date && x.time === sl.time && x.cinema === sl.cinema && x.branch === sl.branch &&
+                    (x.hall === sl.hall || isGenericHall(x.hall) || isGenericHall(sl.hall))) {
+                  existingIdx = xi;
+                  break;
+                }
+              }
+              if (existingIdx === -1) {
+                merged[k].slots.push(sl);
+              } else if (isGenericHall(merged[k].slots[existingIdx].hall) && !isGenericHall(sl.hall)) {
+                merged[k].slots[existingIdx] = sl;
+              }
             });
           });
         });
@@ -2386,7 +2451,7 @@
         }
         fetchParkFunction().then(function (parkMovies) {
           if (parkMovies && parkMovies.length) {
-            save("lc_cinema_live_v12", { fetchedAt: Date.now(), films: parkMovies });
+            save("lc_cinema_live_v13", { fetchedAt: Date.now(), films: parkMovies });
             state.films = parkMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2403,7 +2468,7 @@
         }).catch(function () {
           return fetchLiveNowPlayingFromTmdb().then(function (tmdbMovies) {
             if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB");
-            save("lc_cinema_live_v12", { fetchedAt: Date.now(), films: tmdbMovies });
+            save("lc_cinema_live_v13", { fetchedAt: Date.now(), films: tmdbMovies });
             state.films = tmdbMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2700,9 +2765,9 @@
               '<p>' + esc(featuredSynopsis || t("heroFallback")) + '</p>' +
               '<div class="hero-meta">' +
                 '<span class="meta-badge">' + esc(featured.g.map(translateGenre).join(" • ")) + '</span>' +
-                '<span class="meta-badge">' + esc(featured.len) + ' • ' + esc(featured.r) + '</span>' +
-                '<span class="meta-badge platform">' + esc(t("platformsLabel")) + ': ' + esc(featuredPlats.join(" • ")) + '</span>' +
-                '<span class="meta-badge lang">' + esc(t("languagesLabel")) + ': ' + esc(featuredLangs.join(" • ")) + '</span>' +
+                '<span class="meta-badge">' + esc(formatRuntime(featured.len)) + ' • ' + esc(featured.r) + '</span>' +
+                '<span class="meta-badge platform">' + esc(t("platformsLabel")) + ': ' + esc(featuredPlats.map(displayPlatform).join(" • ")) + '</span>' +
+                '<span class="meta-badge lang">' + esc(t("languagesLabel")) + ': ' + esc(featuredLangs.map(displayLang).join(" • ")) + '</span>' +
                 (nextSlot ? '<span class="meta-badge">' + esc(t("nextSlot")) + ': ' + esc(nextSlot.time) + ' • ' + esc(nextSlot.branch) + ' (' + esc(normalizePlatform(nextSlot.format, nextSlot.hall)) + (nextSlot.price ? ' • ' + nextSlot.price + ' AZN' : '') + ') • ' + renderBranchAddressLink(nextSlot.branch, false) + '</span>' : '') +
               '</div>' +
               '<div class="hero-actions">' +
@@ -2783,10 +2848,10 @@
               '<div>' +
                 renderPoster(f, true) +
                 '<b>' + esc(getFilmDisplayTitle(f)) + '</b>' +
-                '<small>' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + '</small>' +
+                '<small>' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(formatRuntime(f.len)) + '</small>' +
                 '<div class="lang-row">' +
-                  plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") +
-                  langs.slice(0, 3).map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") +
+                  plats.map(function (pl) { return '<span class="plat-tag">' + esc(displayPlatform(pl)) + '</span>'; }).join("") +
+                  langs.slice(0, 3).map(function (lg) { return '<span class="lang-tag">' + esc(displayLang(lg)) + '</span>'; }).join("") +
                 '</div>' +
               '</div>' +
               '<div class="card-slots">' +
@@ -2823,7 +2888,7 @@
           ? t("selectShowtimeFirst")
           : (state.slot.hall === "Hall not listed"
             ? t("hallNotListedBlocked")
-            : (state.slot.price > 0 ? (t("selectSeatsIn") + " " + state.slot.hall) : t("priceUnavailableSource")));
+            : (state.slot.price > 0 ? (t("selectSeatsIn") + " " + localizeHallName(state.slot.hall)) : t("priceUnavailableSource")));
 
         function filmSlotMatchesBase(s, skipKey) {
           var slotBranch = canonicalBranchName(s.branch || "");
@@ -2867,9 +2932,9 @@
             '</div>' +
             '<div>' +
               '<h1>' + esc(getFilmDisplayTitle(f)) + '</h1>' +
-              '<p class="mut" style="margin:6px 0 10px">' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + ' • ' + esc(t("rated")) + ' ' + esc(f.r) + '</p>' +
-              '<div class="lang-row" style="margin-bottom:8px"><span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("platformsLabel")) + ':</span>' + plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") + '</div>' +
-              '<div class="lang-row" style="margin-bottom:14px"><span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("languagesLabel")) + ':</span>' + langs.map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") + '</div>' +
+              '<p class="mut" style="margin:6px 0 10px">' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(formatRuntime(f.len)) + ' • ' + esc(t("rated")) + ' ' + esc(f.r) + '</p>' +
+              '<div class="lang-row" style="margin-bottom:8px"><span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("platformsLabel")) + ':</span>' + plats.map(function (pl) { return '<span class="plat-tag">' + esc(displayPlatform(pl)) + '</span>'; }).join("") + '</div>' +
+              '<div class="lang-row" style="margin-bottom:14px"><span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("languagesLabel")) + ':</span>' + langs.map(function (lg) { return '<span class="lang-tag">' + esc(displayLang(lg)) + '</span>'; }).join("") + '</div>' +
               '<p style="max-width:60ch;color:var(--muted)">' + esc(synopsis || t("synopsisFallback")) + '</p>' +
               '<h2 style="margin-top:24px">' + esc(t("stepDate")) + '</h2>' +
               '<div class="chips" role="group" aria-label="' + esc(t("stepDate")) + '">' +
@@ -2937,7 +3002,7 @@
                         return '<div style="display:flex;flex-direction:column;gap:4px">' +
                           '<button class="chip' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
                             esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
-                            '<small>' + esc(slotItem.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
+                            '<small>' + esc(localizeHallName(slotItem.hall)) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
                           '</button>' +
                           '<div style="padding-left:4px;font-size:0.76rem">' + renderBranchAddressLink(slotItem.branch, false) + '</div>' +
                         '</div>';
@@ -2952,7 +3017,7 @@
       function renderSeatMap() {
         var taken = takenSeats(), slotLang = normalizeLangLabel(state.slot.lang), plat = normalizePlatform(state.slot.format, state.slot.hall);
         return '<div class="screen"></div>' +
-          '<p class="mut" style="text-align:center;font-size:0.8rem;margin-bottom:4px">' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + ' — ' + esc(state.slot.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ' • ' + state.slot.price + ' AZN)</p>' +
+          '<p class="mut" style="text-align:center;font-size:0.8rem;margin-bottom:4px">' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + ' — ' + esc(localizeHallName(state.slot.hall)) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ' • ' + state.slot.price + ' AZN)</p>' +
           '<p style="text-align:center;font-size:0.78rem;margin-bottom:12px">' + renderBranchAddressLink(state.slot.branch, false) + '</p>' +
           '<div class="seats">' +
             ROWS.map(function (r) {
@@ -2981,7 +3046,7 @@
           '<div class="r"><span>' + esc(t("cinemaLabel")) + '</span><b>' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + '</b></div>' +
           '<div class="r"><span>' + esc(t("addressLabel")) + '</span><b>' + renderBranchAddressLink(state.slot.branch, false) + '</b></div>' +
           '<div class="r"><span>' + esc(t("platformLabel")) + '</span><b>' + esc(plat) + '</b></div>' +
-          '<div class="r"><span>' + esc(t("hallLangLabel")) + '</span><b>' + esc(state.slot.hall) + ' (' + esc(slotLang) + ')</b></div>' +
+          '<div class="r"><span>' + esc(t("hallLangLabel")) + '</span><b>' + esc(localizeHallName(state.slot.hall)) + ' (' + esc(slotLang) + ')</b></div>' +
           '<div class="r"><span>' + esc(t("sessionLabel")) + '</span><b>' + esc(d.lab) + ' ' + esc(d.sub) + ', ' + esc(state.slot.time) + '</b></div>' +
           '<div class="r"><span>' + esc(t("seatsLabel")) + '</span><b id="sl">' + (state.seats.length ? state.seats.join(", ") : esc(t("noneSeats"))) + '</b></div>' +
           '<div class="r t"><span>' + esc(t("totalLabel")) + '</span><span id="tt">' + orderTotal() + ' AZN</span></div>' +
@@ -3268,7 +3333,7 @@
         var ticketCode = (guest ? "PCG-" : "PC-") + Math.random().toString(36).slice(2, 8).toUpperCase();
         var seats = state.seats.slice(), tot = orderTotal(), whenText = d.lab + " " + d.sub + ", " + state.slot.time, filmObj = state.film;
         var slotLang = normalizeLangLabel(state.slot.lang), plat = normalizePlatform(state.slot.format, state.slot.hall);
-        var hallLabel = state.slot.branch + " — " + state.slot.hall + " (" + plat + " • " + slotLang + ")";
+        var hallLabel = state.slot.branch + " — " + localizeHallName(state.slot.hall) + " (" + displayPlatform(plat) + " • " + displayLang(slotLang) + ")";
 
         if (guest) {
           var existingGuest = getGuestBookedSeatsForKey(key);

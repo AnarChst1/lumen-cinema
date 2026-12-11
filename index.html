@@ -1151,6 +1151,10 @@
           editPfpTooltip: "Change profile picture",
           venueCount: "venues",
           greenHint: "Green options currently have scheduled movies. Gray venues have no movies planned right now.",
+          filmFilterPrompt: "Select a cinema, branch, format, or language above to reveal available showtimes.",
+          filmGreenHint: "Green options have available showtimes on this date.",
+          allLanguages: "All Languages",
+          showAllTimes: "Show all showtimes",
           priceUnavailable: "Price on request",
           priceUnavailableSource: "Price not listed for this session",
           footerCred: "Lumen Cinema Baku — Baku cinema venues (Park Cinema & CinemaPlus branches), verified hall pricing, screening formats & languages, live TMDB metadata & trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB."
@@ -1299,6 +1303,10 @@
           editPfpTooltip: "Profil şəklini dəyiş",
           venueCount: "məkan",
           greenHint: "Yaşıl rəngli məkanlarda hazırda planlaşdırılmış filmlər var. Digər məkanlarda hələ seans yoxdur.",
+          filmFilterPrompt: "Mövcud seansları görmək üçün yuxarıdan kinoteatr, filial, format və ya dil seçin.",
+          filmGreenHint: "Yaşıl rəngli seçimlərdə bu tarix üçün seans var.",
+          allLanguages: "Bütün Dillər",
+          showAllTimes: "Bütün seansları göstər",
           priceUnavailable: "Qiymət kassada",
           priceUnavailableSource: "Bu seans üçün qiymət göstərilməyib",
           footerCred: "Lumen Cinema Bakı — Bakı kinoteatrları (Park Cinema və CinemaPlus filialları), zal üzrə qiymətlər, nümayiş formatları və dillər, canlı TMDB məlumatları, Qonaq Rejimi, EN/AZ/RU interfeys və Supabase bilet sistemi."
@@ -1447,6 +1455,10 @@
           editPfpTooltip: "Изменить фото профиля",
           venueCount: "площадок",
           greenHint: "Зелёным отмечены кинотеатры, где сейчас запланированы фильмы. На остальных площадках сеансов пока нет.",
+          filmFilterPrompt: "Выберите кинотеатр, филиал, формат или язык выше, чтобы увидеть доступные сеансы.",
+          filmGreenHint: "Зелёным отмечены варианты, где есть сеансы на эту дату.",
+          allLanguages: "Все языки",
+          showAllTimes: "Показать все сеансы",
           priceUnavailable: "Цена в кассе",
           priceUnavailableSource: "Цена для этого сеанса не указана",
           footerCred: "Lumen Cinema Баку — Кинотеатры Баку (филиалы Park Cinema и CinemaPlus), тарифы по залам, форматы показа и языки, данные и трейлеры TMDB, Гостевой режим, интерфейс EN/AZ/RU и бронирование билетов в Supabase."
@@ -1531,6 +1543,11 @@
         highlightFilmId: null,
         platform: "All",
         genre: "All",
+        filmCinema: "All",
+        filmBranch: "All",
+        filmPlatform: "All",
+        filmLang: "All",
+        filmShowAll: false,
         film: null,
         day: 0,
         slot: null,
@@ -2774,15 +2791,65 @@
         '</div>';
       }
 
+      function getFilmDaySlotsFiltered(film, offset) {
+        var baseSlots = buildDaySchedule(offset)[film.id] || [];
+        return baseSlots.filter(function (s) {
+          var slotBranch = canonicalBranchName(s.branch || "");
+          var slotCinema = getCinemaForBranch(slotBranch);
+          var okCinema = state.filmCinema === "All" || normKey(slotCinema) === normKey(state.filmCinema) || normKey(s.cinema) === normKey(state.filmCinema);
+          var okBranch = state.filmBranch === "All" || normKey(slotBranch) === normKey(state.filmBranch) || normKey(s.branch) === normKey(state.filmBranch);
+          var okPlat = state.filmPlatform === "All" || normalizePlatform(s.format, s.hall) === state.filmPlatform;
+          var okLang = state.filmLang === "All" || normalizeLangLabel(s.lang) === state.filmLang;
+          return okCinema && okBranch && okPlat && okLang;
+        });
+      }
+
       function viewFilm() {
-        var f = state.film, daySlots = getShowtimes(f, state.day);
+        var f = state.film;
+        var allDaySlots = buildDaySchedule(state.day)[f.id] || [];
+        var daySlots = getFilmDaySlotsFiltered(f, state.day);
         var langs = getFilmLanguages(f), plats = getFilmPlatforms(f), synopsis = getFilmSynopsis(f);
+        var hasActiveFilmFilter = state.filmShowAll || state.filmCinema !== "All" || state.filmBranch !== "All" || state.filmPlatform !== "All" || state.filmLang !== "All";
         var canBookSlot = !!(state.slot && isSlotBookable(state.slot));
         var proceedLabel = !state.slot
           ? t("selectShowtimeFirst")
           : (state.slot.hall === "Hall not listed"
             ? t("hallNotListedBlocked")
             : (state.slot.price > 0 ? (t("selectSeatsIn") + " " + state.slot.hall) : t("priceUnavailableSource")));
+
+        function filmSlotMatchesBase(s, skipKey) {
+          var slotBranch = canonicalBranchName(s.branch || "");
+          var slotCinema = getCinemaForBranch(slotBranch);
+          if (skipKey !== "venue") {
+            var okCinema = state.filmCinema === "All" || normKey(slotCinema) === normKey(state.filmCinema) || normKey(s.cinema) === normKey(state.filmCinema);
+            var okBranch = state.filmBranch === "All" || normKey(slotBranch) === normKey(state.filmBranch) || normKey(s.branch) === normKey(state.filmBranch);
+            if (!okCinema || !okBranch) return false;
+          }
+          if (skipKey !== "platform" && state.filmPlatform !== "All" && normalizePlatform(s.format, s.hall) !== state.filmPlatform) return false;
+          if (skipKey !== "lang" && state.filmLang !== "All" && normalizeLangLabel(s.lang) !== state.filmLang) return false;
+          return true;
+        }
+
+        function cinemaGroupHasShowtime(group) {
+          return allDaySlots.some(function (s) {
+            if (!filmSlotMatchesBase(s, "venue")) return false;
+            var bCanon = canonicalBranchName(s.branch);
+            return group.branches.indexOf(bCanon) > -1 || normKey(s.cinema) === normKey(group.cinema);
+          });
+        }
+
+        function branchHasShowtime(group, branchName) {
+          return allDaySlots.some(function (s) {
+            if (!filmSlotMatchesBase(s, "venue")) return false;
+            var bCanon = canonicalBranchName(s.branch);
+            return bCanon === branchName || (!bCanon && group.branches.length === 1 && normKey(s.cinema) === normKey(group.cinema));
+          });
+        }
+
+        var availableFilmLangs = ["All"];
+        langs.forEach(function (lg) {
+          if (lg && lg !== "Not listed" && availableFilmLangs.indexOf(lg) < 0) availableFilmLangs.push(lg);
+        });
 
         return '<button class="back" data-go="home">' + esc(t("backToSchedule")) + '</button>' +
           '<div class="film">' +
@@ -2800,26 +2867,74 @@
               '<div class="chips" role="group" aria-label="' + esc(t("stepDate")) + '">' +
                 [0, 1, 2, 3, 4].map(function (i) {
                   var d = dayInfo(i); if (/^M\d+\s+\d+$/i.test(d.sub)) { var dtObj = new Date(); dtObj.setDate(dtObj.getDate() + i); d.sub = formatShortDate(dtObj, state.lang); }
-                  return '<button class="chip" data-day="' + i + '" aria-pressed="' + (state.day === i) + '">' + esc(d.lab) + '<small>' + esc(d.sub) + '</small></button>';
+                  var dayHasAny = (buildDaySchedule(i)[f.id] || []).length > 0;
+                  return '<button class="chip' + (dayHasAny ? ' has-film' : '') + '" data-day="' + i + '" aria-pressed="' + (state.day === i) + '">' + esc(d.lab) + '<small>' + esc(d.sub) + '</small></button>';
                 }).join("") +
               '</div>' +
               '<h2>' + esc(t("stepHallTime")) + '</h2>' +
+              '<div class="filter-bar" style="margin-bottom:18px">' +
+                '<div class="cinema-hierarchy">' +
+                  '<span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:2px">' + esc(t("branchLabel")) + '</span>' +
+                  '<small class="mut" style="display:block;margin-bottom:8px">' + esc(t("filmGreenHint")) + '</small>' +
+                  '<div class="chips" role="group" aria-label="' + esc(t("branchLabel")) + '">' +
+                    '<button class="chip' + (allDaySlots.length ? ' has-film' : '') + '" data-film-showall="1" aria-pressed="' + (state.filmShowAll && state.filmCinema === "All" && state.filmBranch === "All") + '">' + esc(t("showAllTimes")) + (allDaySlots.length ? ' (' + allDaySlots.length + ')' : '') + '</button>' +
+                  '</div>' +
+                  CINEMA_GROUPS.map(function (group) {
+                    var grpHas = cinemaGroupHasShowtime(group);
+                    return '<div class="cinema-filter-group">' +
+                      '<button class="chip cinema-parent' + (grpHas ? ' has-film' : '') + '" data-film-cinema="' + esc(group.cinema) + '" aria-pressed="' + (state.filmCinema === group.cinema && state.filmBranch === "All") + '">' +
+                        esc(group.cinema) + '<small>' + group.branches.length + ' ' + esc(t("venueCount")) + '</small>' +
+                      '</button>' +
+                      '<div class="chips branch-chips">' +
+                        group.branches.map(function (b) {
+                          var brHas = branchHasShowtime(group, b);
+                          return '<button class="chip branch-chip' + (brHas ? ' has-film' : '') + '" data-film-branch="' + esc(b) + '" aria-pressed="' + (state.filmBranch === b) + '">' +
+                            esc(getBranchLabel(b)) +
+                          '</button>';
+                        }).join("") +
+                      '</div>' +
+                    '</div>';
+                  }).join("") +
+                '</div>' +
+                '<div>' +
+                  '<span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:6px">' + esc(t("platformFilterLabel")) + '</span>' +
+                  '<div class="chips" role="group" aria-label="' + esc(t("platformFilterLabel")) + '">' +
+                    PLATFORMS.map(function (p) {
+                      var pHas = allDaySlots.some(function (s) { return filmSlotMatchesBase(s, "platform") && normalizePlatform(s.format, s.hall) === p; });
+                      return '<button class="chip' + (pHas ? ' has-film' : '') + '" data-film-platform="' + esc(p) + '" aria-pressed="' + (state.filmPlatform === p) + '">' + esc(p) + '</button>';
+                    }).join("") +
+                  '</div>' +
+                '</div>' +
+                (availableFilmLangs.length > 1 ? (
+                  '<div>' +
+                    '<span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:6px">' + esc(t("languagesLabel")) + '</span>' +
+                    '<div class="chips" role="group" aria-label="' + esc(t("languagesLabel")) + '">' +
+                      availableFilmLangs.filter(function (lg) { return lg !== "All"; }).map(function (lg) {
+                        var lHas = allDaySlots.some(function (s) { return filmSlotMatchesBase(s, "lang") && normalizeLangLabel(s.lang) === lg; });
+                        return '<button class="chip' + (lHas ? ' has-film' : '') + '" data-film-lang="' + esc(lg) + '" aria-pressed="' + (state.filmLang === lg) + '">' + esc(lg) + '</button>';
+                      }).join("") +
+                    '</div>' +
+                  '</div>'
+                ) : '') +
+              '</div>' +
               '<div class="chips" role="group" aria-label="' + esc(t("stepHallTime")) + '">' +
-                (daySlots.length
-                  ? daySlots.map(function (slotItem, idx) {
-                      var selected = state.slot && state.slot.time === slotItem.time && state.slot.hall === slotItem.hall && state.slot.branch === slotItem.branch && state.slot.cinema === slotItem.cinema;
-                      var slotLang = normalizeLangLabel(slotItem.lang);
-                      var plat = normalizePlatform(slotItem.format, slotItem.hall);
-                      var bookable = isSlotBookable(slotItem);
-                      return '<div style="display:flex;flex-direction:column;gap:4px">' +
-                        '<button class="chip' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
-                          esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
-                          '<small>' + esc(slotItem.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
-                        '</button>' +
-                        '<div style="padding-left:4px;font-size:0.76rem">' + renderBranchAddressLink(slotItem.branch, false) + '</div>' +
-                      '</div>';
-                    }).join("")
-                  : '<p class="mut">' + esc(t("noShowingsDay")) + '</p>') +
+                (!hasActiveFilmFilter
+                  ? '<p class="mut" style="padding:10px 2px">' + esc(t("filmFilterPrompt")) + '</p>'
+                  : (daySlots.length
+                    ? daySlots.map(function (slotItem, idx) {
+                        var selected = state.slot && state.slot.time === slotItem.time && state.slot.hall === slotItem.hall && state.slot.branch === slotItem.branch && state.slot.cinema === slotItem.cinema;
+                        var slotLang = normalizeLangLabel(slotItem.lang);
+                        var plat = normalizePlatform(slotItem.format, slotItem.hall);
+                        var bookable = isSlotBookable(slotItem);
+                        return '<div style="display:flex;flex-direction:column;gap:4px">' +
+                          '<button class="chip' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
+                            esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
+                            '<small>' + esc(slotItem.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
+                          '</button>' +
+                          '<div style="padding-left:4px;font-size:0.76rem">' + renderBranchAddressLink(slotItem.branch, false) + '</div>' +
+                        '</div>';
+                      }).join("")
+                    : '<p class="mut">' + esc(t("noShowingsDay")) + '</p>')) +
               '</div>' +
               '<button class="btn" id="proceedSeatsBtn" ' + (canBookSlot ? "" : "disabled") + '>' + esc(proceedLabel) + '</button>' +
             '</div>' +
@@ -3192,14 +3307,49 @@
         else if (ds.act === "guest") { enterGuestMode(); }
         else if (ds.film) {
           state.film = state.films.filter(function (f) { return String(f.id) === String(ds.film); })[0];
-          state.highlightFilmId = ds.film; state.day = 0; state.slot = null; state.seats = []; go("film");
+          state.highlightFilmId = ds.film; state.day = 0; state.slot = null; state.seats = [];
+          state.filmCinema = state.cinema;
+          state.filmBranch = state.branch;
+          state.filmPlatform = state.platform;
+          state.filmLang = "All";
+          state.filmShowAll = false;
+          go("film");
         }
         else if (ds.branch) { state.branch = ds.branch; state.cinema = getCinemaForBranch(ds.branch); render(); }
         else if (ds.cinema) { state.cinema = ds.cinema; state.branch = "All"; render(); }
         else if (ds.platform) { state.platform = ds.platform; render(); }
         else if (ds.genre) { state.genre = ds.genre; render(); }
+        else if (ds.filmShowall) {
+          var nextShowAll = !(state.filmShowAll && state.filmCinema === "All" && state.filmBranch === "All");
+          state.filmCinema = "All"; state.filmBranch = "All"; state.filmPlatform = "All"; state.filmLang = "All";
+          state.filmShowAll = nextShowAll; state.slot = null; state.seats = []; render();
+        }
+        else if (ds.filmBranch) {
+          if (state.filmBranch === ds.filmBranch) {
+            state.filmBranch = "All"; state.filmCinema = "All";
+          } else {
+            state.filmBranch = ds.filmBranch; state.filmCinema = getCinemaForBranch(ds.filmBranch); state.filmShowAll = false;
+          }
+          state.slot = null; state.seats = []; render();
+        }
+        else if (ds.filmCinema) {
+          if (state.filmCinema === ds.filmCinema && state.filmBranch === "All") {
+            state.filmCinema = "All";
+          } else {
+            state.filmCinema = ds.filmCinema; state.filmBranch = "All"; state.filmShowAll = false;
+          }
+          state.slot = null; state.seats = []; render();
+        }
+        else if (ds.filmPlatform) {
+          state.filmPlatform = (state.filmPlatform === ds.filmPlatform) ? "All" : ds.filmPlatform;
+          state.slot = null; state.seats = []; render();
+        }
+        else if (ds.filmLang) {
+          state.filmLang = (state.filmLang === ds.filmLang) ? "All" : ds.filmLang;
+          state.slot = null; state.seats = []; render();
+        }
         else if (ds.day !== undefined) { state.day = +ds.day; state.slot = null; state.seats = []; render(); }
-        else if (ds.slot !== undefined) { state.slot = getShowtimes(state.film, state.day)[+ds.slot]; state.seats = []; render(); }
+        else if (ds.slot !== undefined) { state.slot = getFilmDaySlotsFiltered(state.film, state.day)[+ds.slot]; state.seats = []; render(); }
         else if (ds.seat) {
           var idx = state.seats.indexOf(ds.seat);
           if (idx > -1) state.seats.splice(idx, 1); else if (state.seats.length < 8) state.seats.push(ds.seat);

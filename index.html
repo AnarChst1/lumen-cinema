@@ -82,6 +82,22 @@
     button { cursor: pointer; background: none; border: none; }
     :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 
+    .addr-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent-2);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px dashed rgba(250, 204, 21, 0.45);
+      transition: color 0.22s ease, border-color 0.22s ease;
+    }
+    .addr-link:hover {
+      color: #fef08a;
+      border-bottom-color: #fef08a;
+      text-decoration: underline;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -350,9 +366,7 @@
       padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
       animation: slideInLeft 0.7s var(--ease-cinema) 0.12s both;
     }
-    .hero h1 {
-      animation: slideInLeft 0.75s var(--ease-cinema) 0.22s both;
-    }
+    .hero h1 { animation: slideInLeft 0.75s var(--ease-cinema) 0.22s both; }
     .hero p {
       color: var(--muted); max-width: 66ch; margin-bottom: 18px; font-size: 1rem;
       animation: slideInLeft 0.75s var(--ease-cinema) 0.32s both;
@@ -395,9 +409,7 @@
       z-index: 3;
     }
 
-    .mobile-filter-toggle {
-      display: none;
-    }
+    .mobile-filter-toggle { display: none; }
 
     .filter-bar {
       background: var(--card); border: 1px solid var(--border);
@@ -432,10 +444,7 @@
       box-shadow: 0 6px 16px rgba(234, 179, 8, 0.28);
     }
     .chip small { display: block; font-size: 0.74rem; opacity: 0.9; font-weight: 500; }
-    .chip.unlisted-slot {
-      opacity: 0.68;
-      border-style: dashed;
-    }
+    .chip.unlisted-slot { opacity: 0.68; border-style: dashed; }
     .cinema-hierarchy { display: flex; flex-direction: column; gap: 12px; }
     .cinema-filter-group { display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 12px; align-items: start; }
     .cinema-parent { text-align: left; min-width: 0; }
@@ -499,9 +508,7 @@
     .fc b { display: block; margin-top: 12px; font-size: 1.06rem; color: var(--text); transition: color 0.25s ease; }
     .fc:hover b { color: var(--accent-2); }
     .fc small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
-    .lang-row {
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px;
-    }
+    .lang-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
     .lang-tag {
       font-size: 0.71rem; font-weight: 700; letter-spacing: 0.02em;
       padding: 2px 7px; border-radius: 6px;
@@ -533,9 +540,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow);
       animation: cardRise 0.7s var(--ease-cinema) both;
     }
-    .two > :nth-child(2) .box {
-      animation: slideInRight 0.75s var(--ease-cinema) 0.15s both;
-    }
+    .two > :nth-child(2) .box { animation: slideInRight 0.75s var(--ease-cinema) 0.15s both; }
 
     .sum .r { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
     .sum .r span:first-child { color: var(--muted); }
@@ -627,21 +632,14 @@
       border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
       animation: modalIn 0.42s var(--ease-spring) both;
     }
-    .modal-card.pfp-card {
-      width: min(440px, 100%);
-    }
-    .modal-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin-bottom: 14px;
-    }
+    .modal-card.pfp-card { width: min(440px, 100%); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .video-frame {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
       background: #07080a; border-radius: var(--radius-md); overflow: hidden;
       border: 1px solid var(--border);
     }
-    .video-frame iframe {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-    }
+    .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
     .pfp-preview-box {
       display: flex;
@@ -689,22 +687,10 @@
     }
 
     @media (max-width: 768px) {
-      .nav-wrap {
-        padding: 10px 14px;
-        gap: 8px;
-      }
-      .logo {
-        font-size: 1.15rem;
-        gap: 8px;
-      }
-      .logo-mark {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-      }
-      .logo-sub {
-        display: none;
-      }
+      .nav-wrap { padding: 10px 14px; gap: 8px; }
+      .logo { font-size: 1.15rem; gap: 8px; }
+      .logo-mark { width: 32px; height: 32px; border-radius: 9px; }
+      .logo-sub { display: none; }
       .nav-group {
         width: 100%;
         justify-content: space-between;
@@ -713,356 +699,101 @@
         scrollbar-width: none;
         padding-bottom: 2px;
       }
-      .nav-group::-webkit-scrollbar {
-        display: none;
-      }
-      .nav-pills {
-        padding: 3px;
-        flex-shrink: 0;
-      }
-      .nav-link {
-        padding: 6px 10px;
-        font-size: 0.78rem;
-        white-space: nowrap;
-      }
-      #acct {
-        margin-left: auto;
-        gap: 5px !important;
-        flex-wrap: nowrap !important;
-        flex-shrink: 0;
-      }
-      .acct-chip {
-        font-size: 0.76rem;
-        padding: 3px 9px 3px 4px;
-      }
-
-      .page-shell {
-        padding: 16px 16px 48px;
-      }
-
-      .hero {
-        padding: 20px 18px;
-        gap: 16px;
-        margin-bottom: 20px;
-        border-radius: var(--radius-md);
-      }
-      .hero > div:first-child {
-        order: 2;
-      }
-      .hero .poster {
-        order: 1;
-        width: 150px;
-        margin: 0 auto;
-        border-radius: var(--radius-md);
-      }
-      .hero-tag {
-        font-size: 0.7rem;
-        padding: 4px 10px;
-        margin-bottom: 10px;
-      }
-      .hero h1 {
-        font-size: 1.5rem;
-        line-height: 1.18;
-        margin-bottom: 8px;
-      }
+      .nav-group::-webkit-scrollbar { display: none; }
+      .nav-pills { padding: 3px; flex-shrink: 0; }
+      .nav-link { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
+      #acct { margin-left: auto; gap: 5px !important; flex-wrap: nowrap !important; flex-shrink: 0; }
+      .acct-chip { font-size: 0.76rem; padding: 3px 9px 3px 4px; }
+      .page-shell { padding: 16px 16px 48px; }
+      .hero { padding: 20px 18px; gap: 16px; margin-bottom: 20px; border-radius: var(--radius-md); }
+      .hero > div:first-child { order: 2; }
+      .hero .poster { order: 1; width: 150px; margin: 0 auto; border-radius: var(--radius-md); }
+      .hero-tag { font-size: 0.7rem; padding: 4px 10px; margin-bottom: 10px; }
+      .hero h1 { font-size: 1.5rem; line-height: 1.18; margin-bottom: 8px; }
       .hero p {
-        font-size: 0.9rem;
-        line-height: 1.55;
-        margin-bottom: 14px;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+        font-size: 0.9rem; line-height: 1.55; margin-bottom: 14px;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
       }
-      .hero-meta {
-        gap: 6px;
-        margin-bottom: 16px;
-      }
-      .meta-badge {
-        font-size: 0.76rem;
-        padding: 5px 10px;
-      }
-      .hero-actions {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-      .hero-actions .btn {
-        width: 100%;
-        min-height: 46px;
-      }
+      .hero-meta { gap: 6px; margin-bottom: 16px; }
+      .meta-badge { font-size: 0.76rem; padding: 5px 10px; }
+      .hero-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+      .hero-actions .btn { width: 100%; min-height: 46px; }
 
       .mobile-filter-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        width: 100%;
-        padding: 13px 16px;
-        margin-bottom: 16px;
-        background: var(--card);
-        border: 1px solid rgba(250, 204, 21, 0.28);
-        border-radius: var(--radius-md);
-        text-align: left;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        width: 100%; padding: 13px 16px; margin-bottom: 16px;
+        background: var(--card); border: 1px solid rgba(250, 204, 21, 0.28);
+        border-radius: var(--radius-md); text-align: left;
         box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
       }
-      .mobile-filter-toggle-left {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      .mobile-filter-toggle-title {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: var(--text);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .mobile-filter-toggle-sub {
-        font-size: 0.76rem;
-        color: var(--accent-2);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+      .mobile-filter-toggle-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .mobile-filter-toggle-title { font-size: 0.9rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+      .mobile-filter-toggle-sub { font-size: 0.76rem; color: var(--accent-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .mobile-filter-chevron {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: var(--accent-2);
-        background: rgba(234, 179, 8, 0.14);
-        border: 1px solid rgba(250, 204, 21, 0.3);
-        padding: 5px 10px;
-        border-radius: 999px;
-        flex-shrink: 0;
+        font-size: 0.82rem; font-weight: 700; color: var(--accent-2);
+        background: rgba(234, 179, 8, 0.14); border: 1px solid rgba(250, 204, 21, 0.3);
+        padding: 5px 10px; border-radius: 999px; flex-shrink: 0;
       }
+      .filter-bar.mobile-collapsed { display: none; }
+      .filter-bar { padding: 16px; gap: 14px; border-radius: var(--radius-md); margin-bottom: 20px; }
+      .filter-top { flex-direction: column; align-items: stretch; }
+      .cinema-hierarchy { gap: 10px; }
+      .cinema-filter-group { background: rgba(13, 15, 18, 0.5); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
+      .cinema-parent { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+      .branch-chips, .filter-bar .chips[aria-label] {
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px;
+      }
+      .branch-chips::-webkit-scrollbar, .filter-bar .chips[aria-label]::-webkit-scrollbar { display: none; }
+      .branch-chips .chip, .filter-bar .chips[aria-label] .chip { flex-shrink: 0; white-space: nowrap; }
+      .branch-chip { font-size: 0.78rem; padding: 6px 11px; min-height: 36px; }
+      .status-pill { font-size: 0.75rem; padding: 6px 10px; }
 
-      .filter-bar.mobile-collapsed {
-        display: none;
-      }
-      .filter-bar {
-        padding: 16px;
-        gap: 14px;
-        border-radius: var(--radius-md);
-        margin-bottom: 20px;
-      }
-      .filter-top {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .cinema-hierarchy {
-        gap: 10px;
-      }
-      .cinema-filter-group {
-        background: rgba(13, 15, 18, 0.5);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        padding: 10px;
-      }
-      .cinema-parent {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .branch-chips,
-      .filter-bar .chips[aria-label] {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding-bottom: 4px;
-      }
-      .branch-chips::-webkit-scrollbar,
-      .filter-bar .chips[aria-label]::-webkit-scrollbar {
-        display: none;
-      }
-      .branch-chips .chip,
-      .filter-bar .chips[aria-label] .chip {
-        flex-shrink: 0;
-        white-space: nowrap;
-      }
-      .branch-chip {
-        font-size: 0.78rem;
-        padding: 6px 11px;
-        min-height: 36px;
-      }
-      .status-pill {
-        font-size: 0.75rem;
-        padding: 6px 10px;
-      }
-
-      .grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
+      .grid { grid-template-columns: 1fr; gap: 14px; }
       .fc {
-        display: grid;
-        grid-template-columns: 104px 1fr;
-        column-gap: 14px;
-        row-gap: 10px;
-        align-items: start;
-        padding: 14px;
-        border-radius: var(--radius-md);
+        display: grid; grid-template-columns: 104px 1fr; column-gap: 14px; row-gap: 10px;
+        align-items: start; padding: 14px; border-radius: var(--radius-md);
       }
-      .fc:hover {
-        transform: none;
-      }
-      .fc > div:first-child {
-        display: contents;
-      }
-      .fc .poster {
-        grid-column: 1;
-        grid-row: 1 / span 5;
-        width: 104px;
-        min-height: 152px;
-        font-size: 0.85rem;
-        padding: 8px;
-        border-radius: var(--radius-sm);
-      }
-      .fc .poster span {
-        display: none;
-      }
-      .poster-badges {
-        top: 6px;
-        left: 6px;
-        right: 6px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-      }
-      .p-badge {
-        font-size: 0.65rem;
-        padding: 2px 6px;
-      }
-      .fc b {
-        grid-column: 2;
-        margin-top: 0;
-        font-size: 1.04rem;
-        line-height: 1.25;
-      }
-      .fc small {
-        grid-column: 2;
-        font-size: 0.8rem;
-        margin-top: -4px;
-      }
-      .fc .lang-row {
-        grid-column: 2;
-        margin-top: -2px;
-        gap: 5px;
-      }
-      .lang-tag, .plat-tag {
-        font-size: 0.68rem;
-        padding: 2px 7px;
-      }
-      .card-slots {
-        grid-column: 2;
-        gap: 6px;
-        margin-top: 2px;
-        padding-top: 8px;
-      }
-      .slot-pill {
-        font-size: 0.74rem;
-        padding: 4px 8px;
-      }
+      .fc:hover { transform: none; }
+      .fc > div:first-child { display: contents; }
+      .fc .poster { grid-column: 1; grid-row: 1 / span 5; width: 104px; min-height: 152px; font-size: 0.85rem; padding: 8px; border-radius: var(--radius-sm); }
+      .fc .poster span { display: none; }
+      .poster-badges { top: 6px; left: 6px; right: 6px; flex-direction: column; align-items: flex-start; gap: 4px; }
+      .p-badge { font-size: 0.65rem; padding: 2px 6px; }
+      .fc b { grid-column: 2; margin-top: 0; font-size: 1.04rem; line-height: 1.25; }
+      .fc small { grid-column: 2; font-size: 0.8rem; margin-top: -4px; }
+      .fc .lang-row { grid-column: 2; margin-top: -2px; gap: 5px; }
+      .lang-tag, .plat-tag { font-size: 0.68rem; padding: 2px 7px; }
+      .card-slots { grid-column: 2; gap: 6px; margin-top: 2px; padding-top: 8px; }
+      .slot-pill { font-size: 0.74rem; padding: 4px 8px; }
 
-      .film {
-        gap: 20px;
-      }
-      .film .poster {
-        max-width: 185px;
-        margin: 0 auto;
-      }
-      .film h1 {
-        font-size: 1.65rem;
-      }
-      .film .chips .chip {
-        width: 100%;
-        text-align: left;
-      }
+      .film { gap: 20px; }
+      .film .poster { max-width: 185px; margin: 0 auto; }
+      .film h1 { font-size: 1.65rem; }
+      .film .chips .chip { width: 100%; text-align: left; }
       .film .chips[aria-label*="Date"] .chip,
       .film .chips[aria-label*="Tarix"] .chip,
-      .film .chips[aria-label*="дату"] .chip {
-        width: auto;
-        flex: 1 1 calc(33.33% - 8px);
-        text-align: center;
-      }
-      #proceedSeatsBtn {
-        width: 100%;
-        min-height: 48px;
-      }
-      .box {
-        padding: 18px 16px;
-        border-radius: var(--radius-md);
-      }
-      .seats {
-        align-items: center;
-        padding: 10px 4px;
-      }
-      .sr {
-        gap: 4px;
-      }
-      .rl {
-        width: 18px;
-        font-size: 0.76rem;
-      }
-      .seat {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px 6px 3px 3px;
-        font-size: 0.68rem;
-        border-width: 1px;
-      }
-      .gap {
-        width: 14px;
-      }
-      .leg {
-        gap: 14px;
-        font-size: 0.8rem;
-      }
-      .f2 {
-        grid-template-columns: 1fr;
-      }
-      .tk {
-        padding: 18px 16px;
-        gap: 16px;
-        border-radius: var(--radius-md);
-      }
-      .qr {
-        width: 150px;
-        height: 150px;
-      }
-      .auth {
-        margin: 12px auto;
-      }
-      .modal-backdrop {
-        padding: 14px;
-      }
-      .modal-card {
-        padding: 18px;
-      }
-      .cred {
-        padding: 18px 16px 26px;
-        font-size: 0.75rem;
-      }
+      .film .chips[aria-label*="дату"] .chip { width: auto; flex: 1 1 calc(33.33% - 8px); text-align: center; }
+      #proceedSeatsBtn { width: 100%; min-height: 48px; }
+      .box { padding: 18px 16px; border-radius: var(--radius-md); }
+      .seats { align-items: center; padding: 10px 4px; }
+      .sr { gap: 4px; }
+      .rl { width: 18px; font-size: 0.76rem; }
+      .seat { width: 24px; height: 24px; border-radius: 6px 6px 3px 3px; font-size: 0.68rem; border-width: 1px; }
+      .gap { width: 14px; }
+      .leg { gap: 14px; font-size: 0.8rem; }
+      .f2 { grid-template-columns: 1fr; }
+      .tk { padding: 18px 16px; gap: 16px; border-radius: var(--radius-md); }
+      .qr { width: 150px; height: 150px; }
+      .auth { margin: 12px auto; }
+      .modal-backdrop { padding: 14px; }
+      .modal-card { padding: 18px; }
+      .cred { padding: 18px 16px 26px; font-size: 0.75rem; }
     }
 
     @media (max-width: 390px) {
-      .fc {
-        grid-template-columns: 92px 1fr;
-        column-gap: 12px;
-        padding: 12px;
-      }
-      .fc .poster {
-        width: 92px;
-        min-height: 136px;
-      }
-      .seat {
-        width: 21px;
-        height: 21px;
-        font-size: 0.62rem;
-      }
+      .fc { grid-template-columns: 92px 1fr; column-gap: 12px; padding: 12px; }
+      .fc .poster { width: 92px; min-height: 136px; }
+      .seat { width: 21px; height: 21px; font-size: 0.62rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1136,6 +867,67 @@
         return all.concat(group.branches);
       }, []);
 
+      var BRANCH_ADDRESSES = {
+        "Park Bulvar": {
+          address: "Neftchilar Ave 78, Baku",
+          query: "Park Cinema Park Bulvar, Neftchilar Ave 78, Baku"
+        },
+        "Flame Towers": {
+          address: "Mehdi Huseyn St 1A, Baku",
+          query: "Park Cinema Flame Towers, Mehdi Huseyn St 1A, Baku"
+        },
+        "Metropark": {
+          address: "Tabriz St 44, Baku",
+          query: "Park Cinema Metropark, Tabriz St 44, Baku"
+        },
+        "Deniz Mall": {
+          address: "Neftchilar Ave, Baku",
+          query: "Park Cinema Deniz Mall, Neftchilar Ave, Baku"
+        },
+        "CinemaPlus 28 Mall": {
+          address: "Azadliq Ave 15A, Baku",
+          query: "CinemaPlus 28 Mall, Azadliq Ave 15A, Baku"
+        },
+        "CinemaPlus Aygun Mall": {
+          address: "Nobel Ave 15, Baku",
+          query: "CinemaPlus Aygun Mall, Nobel Ave 15, Baku"
+        },
+        "CinemaPlus Azerbaijan Cinema": {
+          address: "Uzeyir Hajibeyov St 25, Baku",
+          query: "CinemaPlus Azerbaijan Cinema, Uzeyir Hajibeyov St 25, Baku"
+        },
+        "CinemaPlus Ganjlik Mall": {
+          address: "Fatali Khan Khoyski Ave 38, Baku",
+          query: "CinemaPlus Ganjlik Mall, Fatali Khan Khoyski Ave 38, Baku"
+        },
+        "CinemaPlus Bakıxanov Mall": {
+          address: "Mammadali Sharifli St, Bakikhanov, Baku",
+          query: "CinemaPlus Bakikhanov Mall, Baku"
+        }
+      };
+
+      function getBranchAddress(branchName) {
+        var canon = canonicalBranchName(branchName) || String(branchName || "").trim();
+        if (BRANCH_ADDRESSES[canon]) return BRANCH_ADDRESSES[canon].address;
+        return (canon ? canon + ", Baku" : "Baku, Azerbaijan");
+      }
+
+      function getMapsAppUrl(branchName) {
+        var canon = canonicalBranchName(branchName) || String(branchName || "").trim();
+        var info = BRANCH_ADDRESSES[canon];
+        var q = info ? info.query : ((canon || "Cinema") + ", Baku, Azerbaijan");
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+      }
+
+      function renderBranchAddressLink(branchName, showBranchTitle) {
+        var canon = canonicalBranchName(branchName) || String(branchName || "").trim();
+        if (!canon) return "";
+        var addr = getBranchAddress(canon);
+        var url = getMapsAppUrl(canon);
+        var label = (showBranchTitle ? canon + " — " : "") + addr;
+        return '<a class="addr-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(canon) + ' in Maps">📍 ' + esc(label) + '</a>';
+      }
+
       function normKey(str) {
         return String(str || "")
           .toLowerCase()
@@ -1201,6 +993,7 @@
           return all.concat(group.branches);
         }, []);
       }
+
       var PLATFORMS = ["2D", "3D", "IMAX", "VIP", "4DX"];
       var ROWS = "ABCDEFGH".split("");
       var LEFT = 6;
@@ -1268,6 +1061,7 @@
           bookingSummary: "Booking Summary",
           filmLabel: "Film",
           cinemaLabel: "Cinema",
+          addressLabel: "Address",
           platformLabel: "Format",
           hallLangLabel: "Hall & Language",
           sessionLabel: "Session",
@@ -1415,6 +1209,7 @@
           bookingSummary: "Sifariş Xülasəsi",
           filmLabel: "Film",
           cinemaLabel: "Kinoteatr",
+          addressLabel: "Ünvan",
           platformLabel: "Format",
           hallLangLabel: "Zal və Dil",
           sessionLabel: "Seans",
@@ -1562,6 +1357,7 @@
           bookingSummary: "Сводка заказа",
           filmLabel: "Фильм",
           cinemaLabel: "Кинотеатр",
+          addressLabel: "Адрес",
           platformLabel: "Формат",
           hallLangLabel: "Зал и язык",
           sessionLabel: "Сеанс",
@@ -1843,13 +1639,7 @@
         return hall;
       }
 
-      var DEFAULT_HALL_PRICES = {
-        IMAX: 18,
-        VIP: 25,
-        "4DX": 20,
-        "3D": 12,
-        "2D": 10
-      };
+      var DEFAULT_HALL_PRICES = { IMAX: 18, VIP: 25, "4DX": 20, "3D": 12, "2D": 10 };
 
       function isSlotBookable(slot) {
         return !!(slot && typeof slot.price === "number" && slot.price > 0);
@@ -1887,11 +1677,8 @@
       function setUserAvatarData(userObj, dataUrl) {
         if (!userObj || userObj.isGuest) return;
         var avatars = load("lc_user_avatars", {});
-        if (dataUrl) {
-          avatars[userObj.id] = dataUrl;
-        } else {
-          delete avatars[userObj.id];
-        }
+        if (dataUrl) avatars[userObj.id] = dataUrl;
+        else delete avatars[userObj.id];
         save("lc_user_avatars", avatars);
       }
 
@@ -1905,9 +1692,7 @@
       function getAvatarBgColor(seedStr) {
         var s = String(seedStr || "Lumen");
         var h = 0;
-        for (var i = 0; i < s.length; i++) {
-          h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-        }
+        for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
         return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
       }
 
@@ -1927,18 +1712,12 @@
       var modalRoot = document.getElementById("modalRoot");
       var SB_URL = "https://bxprcitpplghialawtrm.supabase.co";
       var SB_KEY = "sb_publishable_EnI2YdCWdtDauPjjnnQUAg_wp_a9Zw3";
-      var EJ = {
-        service: "service_9yl0scm",
-        template: "template_3v7btdj",
-        key: "REOpmFxYLMa1eES04"
-      };
+      var EJ = { service: "service_9yl0scm", template: "template_3v7btdj", key: "REOpmFxYLMa1eES04" };
       var TMDB_KEY = "f761d6455c5f46f49012790bf3104dfa";
 
       var session = initialSession;
 
-      function isGuestUser() {
-        return !!(state.user && state.user.isGuest);
-      }
+      function isGuestUser() { return !!(state.user && state.user.isGuest); }
 
       function setSession(nextSession) {
         session = nextSession;
@@ -1952,11 +1731,7 @@
       }
 
       function enterGuestMode() {
-        var guestObj = {
-          id: "guest-" + Math.random().toString(36).slice(2, 10),
-          name: t("guestName"),
-          isGuest: true
-        };
+        var guestObj = { id: "guest-" + Math.random().toString(36).slice(2, 10), name: t("guestName"), isGuest: true };
         session = null;
         save("lc_sb", null);
         guestMemory.user = guestObj;
@@ -1983,9 +1758,7 @@
       function supabaseRequest(path, opts) {
         opts = opts || {};
         var headers = { "apikey": SB_KEY, "Content-Type": "application/json" };
-        if (session && session.access_token && path.indexOf("/auth/") !== 0) {
-          headers.Authorization = "Bearer " + session.access_token;
-        }
+        if (session && session.access_token && path.indexOf("/auth/") !== 0) headers.Authorization = "Bearer " + session.access_token;
         if (opts.tok) headers.Authorization = "Bearer " + opts.tok;
         return fetch(SB_URL + path, {
           method: opts.method || "GET",
@@ -2011,33 +1784,20 @@
         return supabaseRequest("/auth/v1/token?grant_type=refresh_token", {
           method: "POST",
           body: { refresh_token: session.refresh_token }
-        }).then(function (json) {
-          setSession(buildSession(json));
-        }).catch(function () {
-          setSession(null);
-        });
+        }).then(function (json) { setSession(buildSession(json)); }).catch(function () { setSession(null); });
       }
 
       function sendReceiptEmail(ticket) {
-        if (!EJ.key || EJ.key.indexOf("PASTE") === 0 || !ticket.email) {
-          return Promise.resolve(false);
-        }
+        if (!EJ.key || EJ.key.indexOf("PASTE") === 0 || !ticket.email) return Promise.resolve(false);
         return fetch("https://api.emailjs.com/api/v1.0/email/send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            service_id: EJ.service,
-            template_id: EJ.template,
-            user_id: EJ.key,
+            service_id: EJ.service, template_id: EJ.template, user_id: EJ.key,
             template_params: {
-              to_email: ticket.email,
-              to_name: state.user.name,
-              film: ticket.title,
-              when: ticket.when,
-              hall: ticket.hall,
-              seats: ticket.seats.join(", "),
-              total: ticket.total + " AZN",
-              ticket_id: ticket.id
+              to_email: ticket.email, to_name: state.user.name, film: ticket.title,
+              when: ticket.when, hall: ticket.hall, seats: ticket.seats.join(", "),
+              total: ticket.total + " AZN", ticket_id: ticket.id
             }
           })
         }).then(function (res) { return res.ok; }).catch(function () { return false; });
@@ -2047,18 +1807,12 @@
         return "show_key=eq." + encodeURIComponent(key) + "&seat=in.(" + seats.join(",") + ")";
       }
 
-      function getGuestBookedSeatsForKey(key) {
-        return guestMemory.seats[key] || [];
-      }
-
+      function getGuestBookedSeatsForKey(key) { return guestMemory.seats[key] || []; }
       function addGuestBookedSeats(key, seats) {
         var existing = guestMemory.seats[key] || [];
-        seats.forEach(function (s) {
-          if (existing.indexOf(s) < 0) existing.push(s);
-        });
+        seats.forEach(function (s) { if (existing.indexOf(s) < 0) existing.push(s); });
         guestMemory.seats[key] = existing;
       }
-
       function removeGuestBookedSeats(key, seats) {
         if (!guestMemory.seats[key]) return;
         guestMemory.seats[key] = guestMemory.seats[key].filter(function (s) { return seats.indexOf(s) < 0; });
@@ -2072,9 +1826,7 @@
         }).then(function (rows) {
           if (state.view === "seats" && showKey() === key) {
             var merged = getGuestBookedSeatsForKey(key).slice();
-            rows.forEach(function (item) {
-              if (merged.indexOf(item.seat) < 0) merged.push(item.seat);
-            });
+            rows.forEach(function (item) { if (merged.indexOf(item.seat) < 0) merged.push(item.seat); });
             state.booked = merged;
             state.seats = state.seats.filter(function (seatId) { return state.booked.indexOf(seatId) < 0; });
             render();
@@ -2084,15 +1836,9 @@
 
       function mapBookingRow(row) {
         return {
-          id: row.code,
-          title: row.film_title,
-          when: row.when_text,
-          hall: row.hall,
-          seats: row.seats,
-          total: Number(row.total).toFixed(2),
-          email: row.email,
-          key: row.show_key,
-          cancelled: row.cancelled
+          id: row.code, title: row.film_title, when: row.when_text, hall: row.hall,
+          seats: row.seats, total: Number(row.total).toFixed(2), email: row.email,
+          key: row.show_key, cancelled: row.cancelled
         };
       }
 
@@ -2143,9 +1889,7 @@
 
       function hashCode(str) {
         var h = 0;
-        for (var i = 0; i < str.length; i++) {
-          h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-        }
+        for (var i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
         return Math.abs(h) + 1;
       }
 
@@ -2155,8 +1899,7 @@
           var norm = normalizeLangLabel(sl.lang);
           if (norm && norm !== "Not listed" && langs.indexOf(norm) < 0) langs.push(norm);
         });
-        if (!langs.length) return ["Not listed"];
-        return langs;
+        return langs.length ? langs : ["Not listed"];
       }
 
       function getFilmPlatforms(film) {
@@ -2165,18 +1908,14 @@
           var p = normalizePlatform(sl.format, sl.hall);
           if (p && p !== "Not listed" && plats.indexOf(p) < 0) plats.push(p);
         });
-        if (!plats.length) return ["Not listed"];
-        return plats;
+        return plats.length ? plats : ["Not listed"];
       }
 
       function computeDemandScore(film) {
         var score = Number(film.popularity || 0) + Number(film.voteCount || 0) * 0.03 + Number(film.voteAverage || 0) * 12;
         var title = String(film.t || "");
         for (var i = 0; i < MOST_WANTED_PATTERNS.length; i++) {
-          if (MOST_WANTED_PATTERNS[i].re.test(title)) {
-            score += MOST_WANTED_PATTERNS[i].boost;
-            break;
-          }
+          if (MOST_WANTED_PATTERNS[i].re.test(title)) { score += MOST_WANTED_PATTERNS[i].boost; break; }
         }
         var hasImax = (film.slots || []).some(function (s) {
           var p = normalizePlatform(s.format, s.hall);
@@ -2192,10 +1931,7 @@
         var bestScore = computeDemandScore(best);
         for (var i = 1; i < films.length; i++) {
           var sc = computeDemandScore(films[i]);
-          if (sc > bestScore) {
-            best = films[i];
-            bestScore = sc;
-          }
+          if (sc > bestScore) { best = films[i]; bestScore = sc; }
         }
         return best;
       }
@@ -2258,20 +1994,12 @@
         };
       }
 
-      function resolveParkUrl(src) {
-        if (!src) return "";
-        if (/^https?:\/\//i.test(src)) return src;
-        if (src.indexOf("//") === 0) return "https:" + src;
-        if (src.indexOf("/") === 0) return "https://new.parkcinema.az" + src;
-        return "https://new.parkcinema.az/" + src;
-      }
-
       function resolveSourceUrl(src, sourceUrl) {
         if (!src) return "";
         if (/^https?:\/\//i.test(src)) return src;
         if (src.indexOf("//") === 0) return "https:" + src;
         try { return new URL(src, sourceUrl || "https://new.parkcinema.az/").href; }
-        catch (e) { return resolveParkUrl(src); }
+        catch (e) { return "https://new.parkcinema.az/" + src.replace(/^\/+/, ""); }
       }
 
       function detectLangFromRow(row, fallbackText) {
@@ -2282,7 +2010,6 @@
           });
         }
         var rowText = ((row && row.textContent) || "") + " " + (fallbackText || "");
-
         var lang = "";
         if (/ru[-_]?flag|russian|\bru\b/i.test(srcBlob)) lang = "RU";
         else if (/az[-_]?flag|azeri|azerbaijani|\baz\b|\baze\b/i.test(srcBlob)) lang = "AZ";
@@ -2327,13 +2054,7 @@
       }
 
       function extractAdultOnlinePrice(obj) {
-        var pools = [
-          obj && obj.ticketTypes,
-          obj && obj.tariffs,
-          obj && obj.prices,
-          obj && obj.pricing,
-          obj && obj.sessionPrices
-        ];
+        var pools = [obj && obj.ticketTypes, obj && obj.tariffs, obj && obj.prices, obj && obj.pricing, obj && obj.sessionPrices];
         for (var p = 0; p < pools.length; p++) {
           var arr = pools[p];
           if (!Array.isArray(arr)) continue;
@@ -2343,9 +2064,7 @@
             var dType = String(item.discountType || item.type || "").toUpperCase();
             var title = String(item.title || item.name || "").toLowerCase();
             var val = Number(item.discountValue != null ? item.discountValue : (item.price != null ? item.price : item.amount));
-            if ((dType === "ADULT" || /взросл|adult/.test(title)) && !isNaN(val) && val > 0) {
-              return val;
-            }
+            if ((dType === "ADULT" || /взросл|adult/.test(title)) && !isNaN(val) && val > 0) return val;
           }
           for (var j = 0; j < arr.length; j++) {
             var fallbackItem = arr[j];
@@ -2362,28 +2081,18 @@
         var chunks = extractNextFlightChunks(htmlText);
         if (!chunks.length) return;
         var joined = chunks.join("\n");
-
         var idx = 0;
         while (idx < joined.length) {
           var mPos = joined.indexOf('"movie":', idx);
           if (mPos === -1) break;
-
-          var start = -1;
-          var depth = 0;
+          var start = -1, depth = 0;
           for (var i = mPos; i >= 0; i--) {
             var ch = joined[i];
             if (ch === "}") depth++;
-            else if (ch === "{") {
-              if (depth === 0) { start = i; break; }
-              depth--;
-            }
+            else if (ch === "{") { if (depth === 0) { start = i; break; } depth--; }
           }
           if (start === -1) { idx = mPos + 8; continue; }
-
-          var end = -1;
-          var brace = 0;
-          var inStr = false;
-          var escCh = false;
+          var end = -1, brace = 0, inStr = false, escCh = false;
           for (var j = start; j < joined.length; j++) {
             var c = joined[j];
             if (escCh) { escCh = false; continue; }
@@ -2391,12 +2100,8 @@
             if (c === '"') { inStr = !inStr; continue; }
             if (inStr) continue;
             if (c === "{") brace++;
-            else if (c === "}") {
-              brace--;
-              if (brace === 0) { end = j; break; }
-            }
+            else if (c === "}") { brace--; if (brace === 0) { end = j; break; } }
           }
-
           if (end !== -1) {
             var objStr = joined.slice(start, end + 1);
             try {
@@ -2417,25 +2122,17 @@
                 var detFmt = detectFormatFromText(rawFmt, rawHall + " " + (obj.hallType || ""));
                 var plat = detFmt !== "Not listed" ? detFmt : (rawFmt ? normalizePlatform(rawFmt, rawHall) : "Not listed");
                 var hName = sanitizeHallForBranch(brName, rawHall, rawFmt);
-
                 var langCode = normalizeLangCode(obj.language || obj.lang);
                 var subCode = normalizeLangCode(obj.subtitle || obj.subtitles);
-                var langLabel = "Not listed";
-                if (langCode) {
-                  langLabel = (subCode && subCode !== langCode)
-                    ? (langCode + " (" + subCode + " sub)")
-                    : (langCode + " dub");
-                } else if (subCode) {
-                  langLabel = subCode + " sub";
-                }
-
+                var langLabel = langCode
+                  ? (subCode && subCode !== langCode ? (langCode + " (" + subCode + " sub)") : (langCode + " dub"))
+                  : (subCode ? (subCode + " sub") : "Not listed");
                 var priceVal = extractAdultOnlinePrice(obj);
                 var posterRaw = mv.posterUrl || mv.poster || mv.image || mv.cover || mv.imageUrl || "";
                 var ageRaw = mv.ageLimit || mv.age || "";
                 var genresArr = Array.isArray(mv.genres)
                   ? mv.genres.map(function (g) { return typeof g === "string" ? g : (g && (g.name || g.title) || ""); }).filter(Boolean)
                   : [];
-
                 upsertMovie(movieTitle, {
                   rating: normalizeAgeRating(ageRaw),
                   parkPoster: typeof posterRaw === "string" && posterRaw ? resolveSourceUrl(posterRaw, sourceUrl) : "",
@@ -2443,13 +2140,8 @@
                   genres: genresArr,
                   runtime: typeof mv.duration === "number" && mv.duration > 0 ? (Math.floor(mv.duration / 60) + "h " + (mv.duration % 60) + "m") : "",
                   slot: {
-                    date: slotDate,
-                    time: tStr,
-                    hall: hName,
-                    branch: brName,
-                    cinema: cinemaName,
-                    format: plat !== "Not listed" ? plat : (rawFmt || "Not listed"),
-                    lang: langLabel,
+                    date: slotDate, time: tStr, hall: hName, branch: brName, cinema: cinemaName,
+                    format: plat !== "Not listed" ? plat : (rawFmt || "Not listed"), lang: langLabel,
                     price: calculateTierPrice(hName, plat, tStr, priceVal)
                   }
                 });
@@ -2465,24 +2157,14 @@
       function parseParkCinemaHtml(htmlText, defaultBranch, defaultCinema, sourceUrl) {
         if (!htmlText) return [];
         var doc = new DOMParser().parseFromString(htmlText, "text/html");
-        var byTitle = {};
-        var order = [];
-
+        var byTitle = {}, order = [];
         function upsertMovie(title, info) {
           var clean = String(title || "").replace(/\s+/g, " ").trim();
           if (!clean || clean.length < 2 || clean.length > 85) return null;
           if (/^(park cinema|schedule|cinemas|campaigns|imax|laser|vip|about|contact|login|register|az|ru|en|today|tomorrow|all|buy ticket|bilet al)$/i.test(clean)) return null;
           var key = clean.toLowerCase();
           if (!byTitle[key]) {
-            byTitle[key] = {
-              title: clean,
-              year: new Date().getFullYear(),
-              genres: [],
-              rating: "12+",
-              parkPoster: "",
-              synopsis: "",
-              slots: []
-            };
+            byTitle[key] = { title: clean, year: new Date().getFullYear(), genres: [], rating: "12+", parkPoster: "", synopsis: "", slots: [] };
             order.push(byTitle[key]);
           }
           var m = byTitle[key];
@@ -2499,119 +2181,15 @@
           }
           return m;
         }
-
         parseNextFlightSessions(htmlText, defaultBranch, defaultCinema, sourceUrl, upsertMovie);
-
-        var rows = doc.querySelectorAll("table tr, [class*='session'], [class*='seance'], [class*='schedule-row']");
-        rows.forEach(function (row) {
-          var txt = (row.textContent || "").replace(/\s+/g, " ").trim();
-          var timeMatch = txt.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
-          if (!timeMatch) return;
-
-          var link = row.querySelector('a[href*="/movie"], a[href*="/film"], td:nth-child(2) a, td:nth-child(2)');
-          var movieTitle = link ? (link.textContent || "").replace(/\s+/g, " ").trim() : "";
-          if (!movieTitle || /^\d{2}:\d{2}$/.test(movieTitle)) return;
-
-          var hallMatch = txt.match(/\b(Zal\s*[1-5]|VIP\s*Hall|VIP\s*Zal|IMAX)\b/i);
-          var fmtMatch = txt.match(/\b(IMAX|3D|2D|VIP|4DX)\b/i);
-          var langMatch = txt.match(/\b(AZ\s*sub|AZ\s*dub|RU\s*sub|RU\s*dub|EN\s*sub|EN\s*dub|TR\s*sub|TR\s*dub|AZ|RU|EN|TR)(\s*\((AZ|RU|EN)\s*sub\)|\s*sub)?\b/i);
-          var ageMatch = txt.match(/\b(0|6|12|16|18)\+\b/);
-          var priceMatch = txt.match(/\b(\d{1,2})\s*(AZN|₼)\b/i);
-          var imgEl = row.querySelector("img");
-          var branchName = canonicalBranchName(defaultBranch || "");
-          var cinemaName = getCinemaForBranch(branchName);
-          if (!cinemaName) return;
-          var detectedFmt = detectFormatFromText((fmtMatch ? fmtMatch[0] : "") + " " + txt, hallMatch ? hallMatch[0] : "");
-          var plat = detectedFmt !== "Not listed" ? normalizePlatform(detectedFmt, hallMatch ? hallMatch[0] : "") : (fmtMatch ? normalizePlatform(fmtMatch[0], hallMatch ? hallMatch[0] : "") : "Not listed");
-          var hallName = hallMatch ? sanitizeHallForBranch(branchName, hallMatch[0], plat) : "Hall not listed";
-          var detectedLang = detectLangFromRow(row, (langMatch ? langMatch[0] : "") + " " + txt);
-
-          upsertMovie(movieTitle, {
-            rating: ageMatch ? normalizeAgeRating(ageMatch[0]) : "",
-            parkPoster: imgEl ? resolveSourceUrl(imgEl.getAttribute("src") || imgEl.getAttribute("data-src"), sourceUrl) : "",
-            slot: {
-              time: timeMatch[0],
-              branch: branchName,
-              cinema: cinemaName,
-              hall: hallName,
-              format: detectedFmt !== "Not listed" ? detectedFmt : (fmtMatch ? fmtMatch[0] : "Not listed"),
-              lang: detectedLang !== "Not listed" ? detectedLang : (langMatch ? langMatch[0] : "Not listed"),
-              price: calculateTierPrice(hallName, plat, timeMatch[0], priceMatch ? +String(priceMatch[1]).replace(",", ".") : null)
-            }
-          });
-        });
-
-        var scripts = doc.querySelectorAll("script");
-        scripts.forEach(function (sc) {
-          var txt = sc.textContent || "";
-          if (txt.indexOf("__NEXT_DATA__") > -1 || sc.id === "__NEXT_DATA__") {
-            try {
-              var json = JSON.parse(txt);
-              var walk = function (node) {
-                if (!node || typeof node !== "object") return;
-                if (Array.isArray(node)) { node.forEach(walk); return; }
-                var candTitle = node.name || node.title || node.movieName || node.filmName;
-                if (typeof candTitle === "string" && candTitle.length > 1 && candTitle.length < 90 &&
-                    (node.sessions || node.seances || node.showtimes || node.schedule || node.ageLimit || node.duration)) {
-                  var posterRaw = node.poster || node.image || node.posterUrl || node.cover || "";
-                  var rawSlots = node.sessions || node.seances || node.showtimes || node.schedule || [];
-                  upsertMovie(candTitle, {
-                    rating: normalizeAgeRating(node.ageLimit || node.age) || "12+",
-                    parkPoster: typeof posterRaw === "string" ? resolveSourceUrl(posterRaw, sourceUrl) : "",
-                    genres: Array.isArray(node.genres) ? node.genres.map(function (g) { return typeof g === "string" ? g : (g.name || ""); }).filter(Boolean) : [],
-                    runtime: typeof node.duration === "number" ? (Math.floor(node.duration / 60) + "h " + (node.duration % 60) + "m") : (node.duration || "")
-                  });
-                  if (Array.isArray(rawSlots)) {
-                    rawSlots.forEach(function (s) {
-                      var tm = String(s.time || s.startTime || s.hour || "").match(/\d{2}:\d{2}/);
-                      if (!tm) return;
-                      var tStr = tm[0];
-                      var brName = canonicalBranchName(defaultBranch || s.branch || s.cinemaName || s.cinema || "");
-                      var cinemaName = getCinemaForBranch(brName);
-                      if (!cinemaName) return;
-                      var rawFormat = s.type || s.format || "";
-                      var rawHall = s.hallTitle || s.hallName || s.hall || s.hallType || "";
-                      var detectedJsonFmt = detectFormatFromText(rawFormat, rawHall + " " + (s.hallType || ""));
-                      var plat = detectedJsonFmt !== "Not listed" ? detectedJsonFmt : (rawFormat ? normalizePlatform(rawFormat, rawHall) : "Not listed");
-                      var hName = sanitizeHallForBranch(brName, rawHall, rawFormat);
-                      var baseLang = normalizeLangCode(s.language || s.lang);
-                      var subCode = normalizeLangCode(s.subtitle);
-                      var combinedLang = baseLang
-                        ? (subCode && subCode !== baseLang ? (baseLang + " (" + subCode + " sub)") : (baseLang + " dub"))
-                        : (subCode ? (subCode + " sub") : "Not listed");
-                      upsertMovie(candTitle, {
-                        slot: {
-                          time: tStr,
-                          hall: hName,
-                          branch: brName,
-                          cinema: cinemaName,
-                          format: detectedJsonFmt !== "Not listed" ? detectedJsonFmt : (rawFormat || "Not listed"),
-                          lang: combinedLang,
-                          price: calculateTierPrice(hName, plat, tStr, extractAdultOnlinePrice(s))
-                        }
-                      });
-                    });
-                  }
-                }
-                Object.keys(node).forEach(function (k) { walk(node[k]); });
-              };
-              walk(json);
-            } catch (e) {}
-          }
-        });
-
         return order.slice(0, 40);
       }
 
       function parseKinoafishaHtml(htmlText, defaultBranch, defaultCinema, sourceUrl) {
         if (!htmlText) return [];
         var doc = new DOMParser().parseFromString(htmlText, "text/html");
-        var byTitle = {};
-        var order = [];
-
-        function cleanText(el) {
-          return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : "";
-        }
+        var byTitle = {}, order = [];
+        function cleanText(el) { return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
         function upsert(title) {
           var clean = String(title || "").replace(/\s+/g, " ").trim();
           clean = clean.replace(/^Showtimes for\s+/i, "").replace(/\s+in Baku on\s+\d{1,2}\s+\w+\s+\d{4}$/i, "").trim();
@@ -2623,40 +2201,11 @@
           }
           return byTitle[key];
         }
-        var ogImgEl = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
-        var rawOg = ogImgEl ? resolveSourceUrl(ogImgEl.getAttribute("content") || "", sourceUrl) : "";
-        var pageOgPoster = (rawOg && !/kinoafisha.*(share|og|default|logo|main|promo)/i.test(rawOg)) ? rawOg : "";
-
-        function extractBestPosterFromEl(rootEl) {
-          if (!rootEl) return "";
-          var imgs = rootEl.querySelectorAll("img");
-          for (var i = 0; i < imgs.length; i++) {
-            var im = imgs[i];
-            var cand = im.getAttribute("data-src") || im.getAttribute("data-lazy-src") || im.getAttribute("src") || "";
-            if (!cand && im.getAttribute("srcset")) {
-              cand = im.getAttribute("srcset").split(",")[0].trim().split(/\s+/)[0];
-            }
-            if (cand && !/^data:image/i.test(cand) && !/logo|icon|flag|placeholder|avatar|sprite/i.test(cand)) {
-              return resolveSourceUrl(cand, sourceUrl);
-            }
-          }
-          var sources = rootEl.querySelectorAll("source[srcset]");
-          for (var j = 0; j < sources.length; j++) {
-            var sCand = (sources[j].getAttribute("srcset") || "").split(",")[0].trim().split(/\s+/)[0];
-            if (sCand && !/^data:image/i.test(sCand) && !/logo|icon|flag|placeholder/i.test(sCand)) {
-              return resolveSourceUrl(sCand, sourceUrl);
-            }
-          }
-          return "";
-        }
-
-        function addItem(item, pageTitle, date, containerEl) {
+        function addItem(item, pageTitle, date) {
           var movieLink = item.querySelector('a[href*="/baku/movies/"], a[href*="/movies/"]');
-          var movieTitle = cleanText(movieLink);
-          if (!movieTitle) movieTitle = pageTitle;
+          var movieTitle = cleanText(movieLink) || pageTitle;
           var film = upsert(movieTitle);
           if (!film) return;
-
           var cinemaLink = item.querySelector(".showtimesCinema_name a, .showtimesCinema_info a, a[href*='/baku/cinema/']");
           var branch = canonicalBranchName(cleanText(cinemaLink) || defaultBranch || "");
           var cinema = getCinemaForBranch(branch);
@@ -2665,33 +2214,21 @@
           var formatText = cleanText(formatEl) || "Not listed";
           var sessionEls = item.querySelectorAll(".showtimes_session");
           if (!sessionEls.length) sessionEls = item.querySelectorAll("[class*='session']");
-          if (!film.parkPoster) {
-            var foundPoster = extractBestPosterFromEl(item) || extractBestPosterFromEl(containerEl) || (pageTitle ? pageOgPoster : "");
-            if (foundPoster) film.parkPoster = foundPoster;
-          }
-
           sessionEls.forEach(function (session) {
             var timeEl = session.querySelector(".session_time");
             var timeText = cleanText(timeEl) || cleanText(session);
             var timeMatch = timeText.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/);
             if (!timeMatch) return;
             var priceEl = session.querySelector(".session_price");
-            var priceText = cleanText(priceEl) || cleanText(session);
-            var priceMatch = priceText.match(/(?:from\s*)?(\d+(?:[.,]\d+)?)\s*(?:₼|AZN)/i);
+            var priceMatch = (cleanText(priceEl) || cleanText(session)).match(/(?:from\s*)?(\d+(?:[.,]\d+)?)\s*(?:₼|AZN)/i);
             var price = priceMatch ? Number(priceMatch[1].replace(",", ".")) : null;
             var detFmt = detectFormatFromText(formatText, "");
             var hallEl = session.querySelector(".session_hall, .showtimes_hall, [class*='hall']");
-            var rawHallTxt = cleanText(hallEl);
-            var hallName = sanitizeHallForBranch(branch, rawHallTxt, detFmt);
+            var hallName = sanitizeHallForBranch(branch, cleanText(hallEl), detFmt);
             var detLang = detectLangFromRow(session, formatText);
             var slot = {
-              date: date || dayInfo(0).key,
-              time: timeMatch[0],
-              branch: branch,
-              cinema: cinema,
-              hall: hallName,
-              format: detFmt,
-              lang: detLang,
+              date: date || dayInfo(0).key, time: timeMatch[0], branch: branch, cinema: cinema,
+              hall: hallName, format: detFmt, lang: detLang,
               price: calculateTierPrice(hallName, normalizePlatform(detFmt, ""), timeMatch[0], price)
             };
             var duplicate = film.slots.some(function (existing) {
@@ -2700,21 +2237,17 @@
             if (!duplicate) film.slots.push(slot);
           });
         }
-
         var articles = doc.querySelectorAll("article[data-schedule-date]");
         if (articles.length) {
           articles.forEach(function (article) {
             var date = article.getAttribute("data-schedule-date") || dayInfo(0).key;
-            var heading = article.querySelector(".showtimesListItem_title, h1, h2, h3");
-            var pageTitle = cleanText(heading).replace(/^Showtimes for\s+/i, "").replace(/\s+in Baku on\s+.*$/i, "").trim();
-            var items = article.querySelectorAll(".showtimes_item");
-            items.forEach(function (item) { addItem(item, pageTitle, date, article); });
+            var pageTitle = cleanText(article.querySelector(".showtimesListItem_title, h1, h2, h3")).replace(/^Showtimes for\s+/i, "").replace(/\s+in Baku on\s+.*$/i, "").trim();
+            article.querySelectorAll(".showtimes_item").forEach(function (item) { addItem(item, pageTitle, date); });
           });
         } else {
-          var fallbackItems = doc.querySelectorAll(".showtimes_item");
-          fallbackItems.forEach(function (item) {
+          doc.querySelectorAll(".showtimes_item").forEach(function (item) {
             var parentArticle = item.closest("article[data-schedule-date]");
-            addItem(item, "", parentArticle ? parentArticle.getAttribute("data-schedule-date") : dayInfo(0).key, parentArticle);
+            addItem(item, "", parentArticle ? parentArticle.getAttribute("data-schedule-date") : dayInfo(0).key);
           });
         }
         return order;
@@ -2730,9 +2263,7 @@
           var lists = pages.filter(function (pg) {
             return pg && pg.html && pg.source !== "kinoafisha-directory";
           }).map(function (pg) {
-            if (pg.source === "kinoafisha") {
-              return parseKinoafishaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
-            }
+            if (pg.source === "kinoafisha") return parseKinoafishaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
             return parseParkCinemaHtml(pg.html || "", pg.branch || "", pg.cinema || getCinemaForBranch(pg.branch || ""), pg.url || "");
           });
           return mergeMovieLists(lists);
@@ -2742,27 +2273,16 @@
       function fetchLiveNowPlayingFromTmdb() {
         if (!TMDB_KEY) return Promise.resolve([]);
         return fetch("https://api.themoviedb.org/3/movie/now_playing?api_key=" + encodeURIComponent(TMDB_KEY) + "&region=AZ&page=1")
-          .then(function (res) {
-            if (!res.ok) throw new Error("TMDB HTTP " + res.status);
-            return res.json();
-          })
+          .then(function (res) { if (!res.ok) throw new Error("TMDB HTTP " + res.status); return res.json(); })
           .then(function (json) {
-            var results = (json && json.results) || [];
-            return results.slice(0, 12).map(function (m) {
+            return ((json && json.results) || []).slice(0, 12).map(function (m) {
               var genres = (m.genre_ids || []).map(function (id) { return GENRE_NAMES[id]; }).filter(Boolean);
               var year = +(String(m.release_date || "").slice(0, 4)) || new Date().getFullYear();
               return {
-                id: "tmdb-" + m.id,
-                title: m.title,
-                year: year,
-                genres: genres.length ? genres : ["Now Showing"],
-                runtime: "2h 00m",
-                rating: m.adult ? "18+" : "12+",
-                basePrice: 0,
-                synopsis: m.overview || "",
-                popularity: m.popularity || 0,
-                voteCount: m.vote_count || 0,
-                voteAverage: m.vote_average || 0,
+                id: "tmdb-" + m.id, title: m.title, year: year,
+                genres: genres.length ? genres : ["Now Showing"], runtime: "2h 00m",
+                rating: m.adult ? "18+" : "12+", basePrice: 0, synopsis: m.overview || "",
+                popularity: m.popularity || 0, voteCount: m.vote_count || 0, voteAverage: m.vote_average || 0,
                 origLang: m.original_language || "en",
                 img: m.poster_path ? ("https://image.tmdb.org/t/p/w500" + m.poster_path) : "",
                 slots: []
@@ -2772,28 +2292,18 @@
       }
 
       function mergeMovieLists(lists) {
-        var merged = {};
-        var order = [];
+        var merged = {}, order = [];
         lists.forEach(function (list) {
           (list || []).forEach(function (item) {
             var k = item.title.toLowerCase();
             if (!merged[k]) {
               merged[k] = {
-                title: item.title,
-                altTitle: item.altTitle || "",
-                year: item.year || new Date().getFullYear(),
-                genres: item.genres ? item.genres.slice() : [],
-                runtime: item.runtime || "",
-                rating: normalizeAgeRating(item.rating) || "12+",
-                parkPoster: item.parkPoster || "",
-                synopsis: item.synopsis || "",
-                img: item.img || "",
-                basePrice: item.basePrice || 0,
-                popularity: item.popularity || 0,
-                voteCount: item.voteCount || 0,
-                voteAverage: item.voteAverage || 0,
-                origLang: item.origLang || "",
-                slots: []
+                title: item.title, altTitle: item.altTitle || "", year: item.year || new Date().getFullYear(),
+                genres: item.genres ? item.genres.slice() : [], runtime: item.runtime || "",
+                rating: normalizeAgeRating(item.rating) || "12+", parkPoster: item.parkPoster || "",
+                synopsis: item.synopsis || "", img: item.img || "", basePrice: item.basePrice || 0,
+                popularity: item.popularity || 0, voteCount: item.voteCount || 0, voteAverage: item.voteAverage || 0,
+                origLang: item.origLang || "", slots: []
               };
               order.push(merged[k]);
             }
@@ -2827,28 +2337,8 @@
           render();
           loadPosters();
         }
-
         fetchParkFunction().then(function (parkMovies) {
           if (parkMovies && parkMovies.length) {
-            var hasNonPark = parkMovies.some(function (m) {
-              return (m.slots || []).some(function (s) {
-                var c = getCinemaForBranch(canonicalBranchName(s.branch || ""));
-                return c && c !== "Park Cinema";
-              });
-            });
-            if (!hasNonPark && cachedLive && cachedLive.films && cachedLive.films.length) {
-              var cachedNonParkFilms = cachedLive.films.map(function (cf) {
-                return Object.assign({}, cf, {
-                  slots: (cf.slots || []).filter(function (s) {
-                    var c = getCinemaForBranch(canonicalBranchName(s.branch || ""));
-                    return c && c !== "Park Cinema";
-                  })
-                });
-              }).filter(function (cf) { return cf.slots.length > 0; });
-              if (cachedNonParkFilms.length) {
-                parkMovies = mergeMovieLists([parkMovies, cachedNonParkFilms]);
-              }
-            }
             save("lc_cinema_live_v11", { fetchedAt: Date.now(), films: parkMovies });
             state.films = parkMovies.map(normalizeFilm);
             state.loadingSchedule = false;
@@ -2862,10 +2352,10 @@
             loadPosters();
             return;
           }
-          throw new Error("Park Cinema HTML returned no movies; switching to live TMDB now playing.");
+          throw new Error("No Park schedule");
         }).catch(function () {
           return fetchLiveNowPlayingFromTmdb().then(function (tmdbMovies) {
-            if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB now playing movies");
+            if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB");
             save("lc_cinema_live_v11", { fetchedAt: Date.now(), films: tmdbMovies });
             state.films = tmdbMovies.map(normalizeFilm);
             state.loadingSchedule = false;
@@ -2896,11 +2386,8 @@
         if (scheduleCache[dayKey]) return scheduleCache[dayKey];
         var result = {};
         state.films.forEach(function (film) {
-          result[film.id] = (film.slots || []).filter(function (slot) {
-            return slot.date === dayKey;
-          }).slice().sort(function (a, b) {
-            return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
-          });
+          result[film.id] = (film.slots || []).filter(function (slot) { return slot.date === dayKey; })
+            .slice().sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
         });
         scheduleCache[dayKey] = result;
         return result;
@@ -2918,36 +2405,24 @@
       }
 
       function getShowtimes(film, offset) {
-        var all = buildDaySchedule(offset)[film.id] || [];
-        return all.filter(slotMatchesFilter);
+        return (buildDaySchedule(offset)[film.id] || []).filter(slotMatchesFilter);
       }
 
       function filmMatchesVenueOrFormat(film) {
-        var hasVenueOrFormatFilter = state.cinema !== "All" || state.branch !== "All" || state.platform !== "All";
-        if (!hasVenueOrFormatFilter) return true;
-        var slots = film.slots || [];
-        return slots.some(slotMatchesFilter);
+        if (state.cinema === "All" && state.branch === "All" && state.platform === "All") return true;
+        return (film.slots || []).some(slotMatchesFilter);
       }
 
-      function seatPrice() {
-        return state.slot ? state.slot.price : state.film.p;
-      }
-
-      function orderTotal() {
-        var sum = state.seats.length * seatPrice() * (state.ticketType === "Student" ? 0.8 : 1);
-        return sum.toFixed(2);
-      }
-
+      function seatPrice() { return state.slot ? state.slot.price : state.film.p; }
+      function orderTotal() { return (state.seats.length * seatPrice() * (state.ticketType === "Student" ? 0.8 : 1)).toFixed(2); }
       function showKey() {
         return state.film.id + "|" + dayInfo(state.day).key + "|" + (state.slot.cinema || "") + "|" + state.slot.branch + "|" + state.slot.hall + "|" + state.slot.time;
       }
 
       function takenSeats() {
-        var key = showKey();
-        var seed = 0;
+        var key = showKey(), seed = 0;
         for (var i = 0; i < key.length; i++) seed += key.charCodeAt(i) * (i + 1);
-        var taken = {};
-        var counter = 0;
+        var taken = {}, counter = 0;
         ROWS.forEach(function (r) {
           for (var c = 1; c <= LEFT + RIGHT; c++) {
             counter++;
@@ -2960,28 +2435,19 @@
 
       function makeFallbackPosterDataUrl(title, colorA, colorB, rating, metaText) {
         var safeTitle = String(title || "Lumen Cinema").slice(0, 34);
-        var words = safeTitle.split(/\s+/);
-        var lines = [];
-        var cur = "";
+        var words = safeTitle.split(/\s+/), lines = [], cur = "";
         for (var i = 0; i < words.length; i++) {
           var next = cur ? (cur + " " + words[i]) : words[i];
-          if (next.length > 15 && cur) {
-            lines.push(cur);
-            cur = words[i];
-          } else {
-            cur = next;
-          }
+          if (next.length > 15 && cur) { lines.push(cur); cur = words[i]; } else { cur = next; }
           if (lines.length === 2) break;
         }
         if (cur && lines.length < 3) lines.push(cur);
-
         var startY = 360 - (lines.length - 1) * 24;
         var tspans = lines.map(function (ln, idx) {
           var yPos = startY + idx * 44;
           var escXml = ln.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
           return '<text x="200" y="' + yPos + '" text-anchor="middle" fill="#f8fafc" font-family="Rubik, Arial, sans-serif" font-size="36" font-weight="700">' + escXml + '</text>';
         }).join("");
-
         var subClean = String(metaText || "BAKU CINEMAS").slice(0, 28).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">' +
           '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + (colorA || "#1e293b") + '"/><stop offset="100%" stop-color="' + (colorB || "#0f172a") + '"/></linearGradient></defs>' +
@@ -2992,25 +2458,18 @@
           '<line x1="110" y1="455" x2="290" y2="455" stroke="rgba(248,250,252,0.22)" stroke-width="1.5"/>' +
           '<text x="200" y="488" text-anchor="middle" fill="rgba(248,250,252,0.72)" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="15" font-weight="600">' + subClean + '</text>' +
           '</svg>';
-
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }
 
       function renderPoster(film, showBadges) {
         var displayTitle = getFilmDisplayTitle(film);
         var fallbackUrl = makeFallbackPosterDataUrl(
-          displayTitle,
-          film.a,
-          film.b,
-          film.r,
+          displayTitle, film.a, film.b, film.r,
           (film.g && film.g[0] ? film.g[0] : "") + (film.len ? (" • " + film.len) : "")
         );
         var srcUrl = film.img || fallbackUrl;
         var badgesHtml = showBadges
-          ? '<div class="poster-badges">' +
-              '<span class="p-badge">' + esc(film.r) + '</span>' +
-              '<span class="p-badge price">' + (film.p > 0 ? esc(t("fromPricePrefix")) + ' ' + film.p + ' AZN' : esc(t("priceUnavailable"))) + '</span>' +
-            '</div>'
+          ? '<div class="poster-badges"><span class="p-badge">' + esc(film.r) + '</span><span class="p-badge price">' + (film.p > 0 ? esc(t("fromPricePrefix")) + ' ' + film.p + ' AZN' : esc(t("priceUnavailable"))) + '</span></div>'
           : "";
         return '<div class="poster" style="background:linear-gradient(160deg,' + film.a + "," + film.b + ')">' +
           badgesHtml +
@@ -3022,21 +2481,12 @@
       function openTrailer(filmId) {
         var film = state.films.filter(function (f) { return String(f.id) === String(filmId); })[0] || state.film;
         if (!film) return;
-        state.trailerModal = {
-          title: getFilmDisplayTitle(film),
-          key: film.trailerKey || "",
-          loading: !film.trailerKey,
-          embedFailed: false
-        };
+        state.trailerModal = { title: getFilmDisplayTitle(film), key: film.trailerKey || "", loading: !film.trailerKey, embedFailed: false };
         renderModal();
-
         if (!film.trailerKey && TMDB_KEY) {
           tmdbRequest("/search/movie", "&query=" + encodeURIComponent(film.t))
             .then(function (json) { return pickMovieMatch(json.results, film); })
-            .then(function (match) {
-              if (!match) return null;
-              return tmdbRequest("/movie/" + match.id + "/videos");
-            })
+            .then(function (match) { return match ? tmdbRequest("/movie/" + match.id + "/videos") : null; })
             .then(function (vJson) {
               var key = pickYoutubeTrailerKey(vJson && vJson.results);
               if (key) {
@@ -3044,36 +2494,20 @@
                 posterCache[film.t] = Object.assign({}, posterCache[film.t] || {}, { trailerKey: key });
                 save("lc_posters10", posterCache);
               }
-              if (state.trailerModal && state.trailerModal.title === film.t) {
+              if (state.trailerModal && state.trailerModal.title === getFilmDisplayTitle(film)) {
                 state.trailerModal.key = key || "";
                 state.trailerModal.loading = false;
                 renderModal();
               }
-            })
-            .catch(function () {
-              if (state.trailerModal && state.trailerModal.title === film.t) {
-                state.trailerModal.loading = false;
-                renderModal();
-              }
+            }).catch(function () {
+              if (state.trailerModal) { state.trailerModal.loading = false; renderModal(); }
             });
         }
       }
 
-      function closeTrailer() {
-        state.trailerModal = null;
-        renderModal();
-      }
-
-      function openProfileModal() {
-        if (!state.user) return;
-        state.profileModal = true;
-        renderModal();
-      }
-
-      function closeProfileModal() {
-        state.profileModal = false;
-        renderModal();
-      }
+      function closeTrailer() { state.trailerModal = null; renderModal(); }
+      function openProfileModal() { if (state.user) { state.profileModal = true; renderModal(); } }
+      function closeProfileModal() { state.profileModal = false; renderModal(); }
 
       function handleProfileFileUpload(file) {
         if (!file || !state.user || isGuestUser()) return;
@@ -3081,19 +2515,13 @@
         reader.onload = function (ev) {
           var img = new Image();
           img.onload = function () {
-            var size = 256;
-            var canvas = document.createElement("canvas");
-            canvas.width = size;
-            canvas.height = size;
+            var size = 256, canvas = document.createElement("canvas");
+            canvas.width = size; canvas.height = size;
             var ctx = canvas.getContext("2d");
             var minSide = Math.min(img.width, img.height);
-            var sx = (img.width - minSide) / 2;
-            var sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            var compressed = canvas.toDataURL("image/jpeg", 0.85);
-            setUserAvatarData(state.user, compressed);
-            render();
-            renderModal();
+            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+            setUserAvatarData(state.user, canvas.toDataURL("image/jpeg", 0.85));
+            render(); renderModal();
           };
           img.src = ev.target.result;
         };
@@ -3102,84 +2530,38 @@
 
       function renderModal() {
         if (state.profileModal && state.user) {
-          var u = state.user;
-          var hasCustomPhoto = !!getUserAvatarData(u);
-          var displayName = isGuestUser() ? t("guestName") : u.name;
+          var u = state.user, hasCustomPhoto = !!getUserAvatarData(u), displayName = isGuestUser() ? t("guestName") : u.name;
           modalRoot.innerHTML = '<div class="modal-backdrop" id="profileBackdrop" role="dialog" aria-modal="true" aria-label="' + esc(t("profileTitle")) + '">' +
             '<div class="modal-card pfp-card">' +
-              '<div class="modal-head">' +
-                '<h3>' + esc(t("profileTitle")) + '</h3>' +
-                '<button class="btn alt sm" id="closeProfileBtn">' + esc(t("closeBtn")) + '</button>' +
-              '</div>' +
-              '<div class="pfp-preview-box">' +
-                renderUserAvatar(u, true) +
-                '<div>' +
-                  '<b style="display:block;font-size:1.05rem">' + esc(displayName) + '</b>' +
-                  (!isGuestUser() && u.email ? '<small class="mut">' + esc(u.email) + '</small>' : '<small class="mut">' + esc(t("guestMode")) + '</small>') +
-                '</div>' +
-              '</div>' +
+              '<div class="modal-head"><h3>' + esc(t("profileTitle")) + '</h3><button class="btn alt sm" id="closeProfileBtn">' + esc(t("closeBtn")) + '</button></div>' +
+              '<div class="pfp-preview-box">' + renderUserAvatar(u, true) + '<div><b style="display:block;font-size:1.05rem">' + esc(displayName) + '</b>' +
+              (!isGuestUser() && u.email ? '<small class="mut">' + esc(u.email) + '</small>' : '<small class="mut">' + esc(t("guestMode")) + '</small>') + '</div></div>' +
               (isGuestUser()
-                ? '<p class="mut" style="font-size:0.88rem;margin-bottom:14px">' + esc(t("profileGuestNote")) + '</p>' +
-                  '<button class="btn full" data-go="login" id="profileSignInBtn">' + esc(t("signIn")) + '</button>'
-                : '<p class="mut" style="font-size:0.86rem;margin-bottom:14px">' + esc(t("profileSub")) + '</p>' +
-                  '<input type="file" id="pfpFileInput" accept="image/*" style="display:none" />' +
-                  '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-                    '<button class="btn" style="flex:1" id="triggerPfpUpload">' + esc(t("uploadPhotoBtn")) + '</button>' +
-                    (hasCustomPhoto ? '<button class="btn alt" id="removePfpBtn">' + esc(t("removePhotoBtn")) + '</button>' : '') +
-                  '</div>'
-              ) +
-            '</div>' +
-          '</div>';
+                ? '<p class="mut" style="font-size:0.88rem;margin-bottom:14px">' + esc(t("profileGuestNote")) + '</p><button class="btn full" data-go="login" id="profileSignInBtn">' + esc(t("signIn")) + '</button>'
+                : '<p class="mut" style="font-size:0.86rem;margin-bottom:14px">' + esc(t("profileSub")) + '</p><input type="file" id="pfpFileInput" accept="image/*" style="display:none" />' +
+                  '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1" id="triggerPfpUpload">' + esc(t("uploadPhotoBtn")) + '</button>' +
+                  (hasCustomPhoto ? '<button class="btn alt" id="removePfpBtn">' + esc(t("removePhotoBtn")) + '</button>' : '') + '</div>') +
+            '</div></div>';
           return;
         }
-
         var tm = state.trailerModal;
-        if (!tm) {
-          modalRoot.innerHTML = "";
-          return;
-        }
-        var ytDirectUrl = tm.key
-          ? ("https://www.youtube.com/watch?v=" + encodeURIComponent(tm.key))
-          : ("https://www.youtube.com/results?search_query=" + encodeURIComponent(tm.title + " official trailer"));
-
+        if (!tm) { modalRoot.innerHTML = ""; return; }
+        var ytDirectUrl = tm.key ? ("https://www.youtube.com/watch?v=" + encodeURIComponent(tm.key)) : ("https://www.youtube.com/results?search_query=" + encodeURIComponent(tm.title + " official trailer"));
         var bodyHtml = tm.loading
           ? '<div style="padding:48px 16px;text-align:center;color:var(--muted)">' + esc(t("loadingTrailer")) + '</div>'
           : (tm.key && !tm.embedFailed)
-            ? '<div class="video-frame"><iframe id="trailerIframe" src="https://www.youtube.com/embed/' + esc(tm.key) + '?autoplay=1&rel=0" title="' + esc(tm.title) + ' ' + esc(t("officialTrailerSuffix")) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>' +
-              '<div style="display:flex;justify-content:flex-end;margin-top:10px">' +
-                '<a class="btn alt sm" href="' + esc(ytDirectUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("watchOnYoutube")) + '</a>' +
-              '</div>'
-            : '<div style="padding:36px 16px;text-align:center">' +
-                '<p class="mut" style="margin-bottom:16px">' + esc(t("embedUnavailable")) + '</p>' +
-                '<a class="btn" href="' + esc(ytDirectUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("watchOnYoutube")) + '</a>' +
-              '</div>';
-
-        modalRoot.innerHTML = '<div class="modal-backdrop" id="trailerBackdrop" role="dialog" aria-modal="true" aria-label="' + esc(tm.title) + '">' +
-          '<div class="modal-card">' +
-            '<div class="modal-head">' +
-              '<h3>' + esc(tm.title) + ' — ' + esc(t("officialTrailerSuffix")) + '</h3>' +
-              '<button class="btn alt sm" id="closeTrailerBtn">' + esc(t("closeBtn")) + '</button>' +
-            '</div>' +
-            bodyHtml +
-          '</div>' +
-        '</div>';
+            ? '<div class="video-frame"><iframe id="trailerIframe" src="https://www.youtube.com/embed/' + esc(tm.key) + '?autoplay=1&rel=0" title="' + esc(tm.title) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>' +
+              '<div style="display:flex;justify-content:flex-end;margin-top:10px"><a class="btn alt sm" href="' + esc(ytDirectUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("watchOnYoutube")) + '</a></div>'
+            : '<div style="padding:36px 16px;text-align:center"><p class="mut" style="margin-bottom:16px">' + esc(t("embedUnavailable")) + '</p><a class="btn" href="' + esc(ytDirectUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("watchOnYoutube")) + '</a></div>';
+        modalRoot.innerHTML = '<div class="modal-backdrop" id="trailerBackdrop" role="dialog" aria-modal="true" aria-label="' + esc(tm.title) + '"><div class="modal-card"><div class="modal-head"><h3>' + esc(tm.title) + ' — ' + esc(t("officialTrailerSuffix")) + '</h3><button class="btn alt sm" id="closeTrailerBtn">' + esc(t("closeBtn")) + '</button></div>' + bodyHtml + '</div></div>';
       }
 
-      function stopTimer() {
-        if (state.timer) {
-          clearInterval(state.timer);
-          state.timer = null;
-        }
-      }
+      function stopTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 
       function go(targetView) {
         stopTimer();
-        if ((targetView === "pay" || targetView === "tickets") && !state.user) {
-          state.nextView = targetView;
-          targetView = "login";
-        } else if (targetView !== "login" && targetView !== "register" && targetView !== "forgot") {
-          state.nextView = null;
-        }
+        if ((targetView === "pay" || targetView === "tickets") && !state.user) { state.nextView = targetView; targetView = "login"; }
+        else if (targetView !== "login" && targetView !== "register" && targetView !== "forgot") { state.nextView = null; }
         state.view = targetView;
         state.message = "";
         if (targetView === "seats") state.booked = [];
@@ -3195,17 +2577,12 @@
         state.lang = nextLang;
         document.documentElement.lang = nextLang;
         save("lc_ui_lang", nextLang);
-        if (isGuestUser() && state.user) {
-          state.user.name = t("guestName");
-        }
-        render();
-        renderModal();
+        if (isGuestUser() && state.user) state.user.name = t("guestName");
+        render(); renderModal();
       }
 
       function getActiveFilterSummary() {
-        var venueTxt = state.branch !== "All"
-          ? getBranchLabel(state.branch)
-          : (state.cinema !== "All" ? state.cinema : t("allBranches"));
+        var venueTxt = state.branch !== "All" ? getBranchLabel(state.branch) : (state.cinema !== "All" ? state.cinema : t("allBranches"));
         var fmtTxt = state.platform !== "All" ? state.platform : t("allPlatforms");
         var genreTxt = state.genre !== "All" ? translateGenre(state.genre) : t("allGenre");
         return venueTxt + " • " + fmtTxt + " • " + genreTxt;
@@ -3213,11 +2590,8 @@
 
       function viewHome() {
         if (state.loadingSchedule && !state.films.length) {
-          return '<div class="grid">' +
-            '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>' +
-          '</div>';
+          return '<div class="grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
         }
-
         if (!state.films.length) {
           return '<div class="box"><p>' + esc(t("loadError")) + '</p><button class="btn" style="margin-top:14px" id="refreshScheduleBtn">' + esc(t("retrySync")) + '</button></div>';
         }
@@ -3230,9 +2604,7 @@
             var canonB = canonicalBranchName(s.branch);
             if (branches.indexOf(canonB) < 0 && BAKU_CINEMAS.indexOf(canonB) > -1) branches.push(canonB);
           });
-          f.g.forEach(function (g) {
-            if (genres.indexOf(g) < 0) genres.push(g);
-          });
+          f.g.forEach(function (g) { if (genres.indexOf(g) < 0) genres.push(g); });
         });
 
         if (state.branch !== "All" && branches.indexOf(state.branch) < 0) state.branch = "All";
@@ -3241,17 +2613,12 @@
         if (state.genre !== "All" && genres.indexOf(state.genre) < 0) state.genre = "All";
 
         var shownFilms = state.films.filter(function (f) {
-          var okGenre = state.genre === "All" || f.g.indexOf(state.genre) > -1;
-          return okGenre && filmMatchesVenueOrFormat(f);
+          return (state.genre === "All" || f.g.indexOf(state.genre) > -1) && filmMatchesVenueOrFormat(f);
         });
 
         var featured = pickMostWantedFilm(shownFilms.length ? shownFilms : state.films);
-        var activeFilmsPool = state.films.filter(function (f) {
-          return state.genre === "All" || f.g.indexOf(state.genre) > -1;
-        });
-        function slotMatchesFormatOnly(slot) {
-          return state.platform === "All" || normalizePlatform(slot.format, slot.hall) === state.platform;
-        }
+        var activeFilmsPool = state.films.filter(function (f) { return state.genre === "All" || f.g.indexOf(state.genre) > -1; });
+        function slotMatchesFormatOnly(slot) { return state.platform === "All" || normalizePlatform(slot.format, slot.hall) === state.platform; }
         function cinemaHasMoviesPlanned(group) {
           return activeFilmsPool.some(function (f) {
             return (f.slots || []).some(function (slot) {
@@ -3270,6 +2637,7 @@
             });
           });
         }
+
         var nextSlot = featured ? getShowtimes(featured, 0)[0] : null;
         var featuredLangs = featured ? getFilmLanguages(featured) : [];
         var featuredPlats = featured ? getFilmPlatforms(featured) : [];
@@ -3286,7 +2654,7 @@
                 '<span class="meta-badge">' + esc(featured.len) + ' • ' + esc(featured.r) + '</span>' +
                 '<span class="meta-badge platform">' + esc(t("platformsLabel")) + ': ' + esc(featuredPlats.join(" • ")) + '</span>' +
                 '<span class="meta-badge lang">' + esc(t("languagesLabel")) + ': ' + esc(featuredLangs.join(" • ")) + '</span>' +
-                (nextSlot ? '<span class="meta-badge">' + esc(t("nextSlot")) + ': ' + esc(nextSlot.time) + ' • ' + esc(nextSlot.branch) + ' (' + esc(normalizePlatform(nextSlot.format, nextSlot.hall)) + (nextSlot.price ? ' • ' + nextSlot.price + ' AZN' : '') + ')</span>' : '') +
+                (nextSlot ? '<span class="meta-badge">' + esc(t("nextSlot")) + ': ' + esc(nextSlot.time) + ' • ' + esc(nextSlot.branch) + ' (' + esc(normalizePlatform(nextSlot.format, nextSlot.hall)) + (nextSlot.price ? ' • ' + nextSlot.price + ' AZN' : '') + ') • ' + renderBranchAddressLink(nextSlot.branch, false) + '</span>' : '') +
               '</div>' +
               '<div class="hero-actions">' +
                 '<button class="btn" data-film="' + esc(featured.id) + '">' + (featured.p > 0 ? esc(t("bookTicketsFrom")) + ' ' + featured.p + ' AZN' : 'View showtimes') + '</button>' +
@@ -3297,10 +2665,7 @@
           '</section>'
         ) : "") +
         '<button type="button" class="mobile-filter-toggle" id="toggleMobileFilters" aria-expanded="' + (state.mobileFiltersOpen ? "true" : "false") + '">' +
-          '<span class="mobile-filter-toggle-left">' +
-            '<span class="mobile-filter-toggle-title">' + esc(t("filtersBtn")) + '</span>' +
-            '<span class="mobile-filter-toggle-sub">' + esc(getActiveFilterSummary()) + '</span>' +
-          '</span>' +
+          '<span class="mobile-filter-toggle-left"><span class="mobile-filter-toggle-title">' + esc(t("filtersBtn")) + '</span><span class="mobile-filter-toggle-sub">' + esc(getActiveFilterSummary()) + '</span></span>' +
           '<span class="mobile-filter-chevron">' + esc(state.mobileFiltersOpen ? t("hideFilters") : t("showFilters")) + '</span>' +
         '</button>' +
         '<div class="filter-bar' + (state.mobileFiltersOpen ? "" : " mobile-collapsed") + '">' +
@@ -3322,6 +2687,7 @@
                       var branchHasFilm = branchHasMoviesPlanned(group, b);
                       return '<button class="chip branch-chip' + (branchHasFilm ? ' has-film' : '') + '" data-branch="' + esc(b) + '" aria-pressed="' + (state.branch === b) + '">' +
                         esc(getBranchLabel(b)) +
+                        '<small>' + renderBranchAddressLink(b, false) + '</small>' +
                       '</button>';
                     }).join("") +
                   '</div>' +
@@ -3353,9 +2719,7 @@
             '<span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:6px">' + esc(t("genreLabel")) + '</span>' +
             '<div class="chips" role="group" aria-label="' + esc(t("genreLabel")) + '">' +
               genres.map(function (g) {
-                var genreHasMovies = g !== "All" && state.films.some(function (f) {
-                  return f.g.indexOf(g) > -1 && filmMatchesVenueOrFormat(f);
-                });
+                var genreHasMovies = g !== "All" && state.films.some(function (f) { return f.g.indexOf(g) > -1 && filmMatchesVenueOrFormat(f); });
                 return '<button class="chip' + (genreHasMovies ? ' has-film' : '') + '" data-genre="' + esc(g) + '" aria-pressed="' + (state.genre === g) + '">' + esc(g === "All" ? t("allGenre") : translateGenre(g)) + '</button>';
               }).join("") +
             '</div>' +
@@ -3372,12 +2736,8 @@
                 renderPoster(f, true) +
                 '<b>' + esc(getFilmDisplayTitle(f)) + '</b>' +
                 '<small>' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + '</small>' +
-                '<div class="lang-row">' +
-                  plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") +
-                '</div>' +
-                '<div class="lang-row">' +
-                  langs.map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") +
-                '</div>' +
+                '<div class="lang-row">' + plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") + '</div>' +
+                '<div class="lang-row">' + langs.map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") + '</div>' +
               '</div>' +
               '<div class="card-slots">' +
                 previewSlots.map(function (sl) {
@@ -3390,11 +2750,8 @@
       }
 
       function viewFilm() {
-        var f = state.film;
-        var daySlots = getShowtimes(f, state.day);
-        var langs = getFilmLanguages(f);
-        var plats = getFilmPlatforms(f);
-        var synopsis = getFilmSynopsis(f);
+        var f = state.film, daySlots = getShowtimes(f, state.day);
+        var langs = getFilmLanguages(f), plats = getFilmPlatforms(f), synopsis = getFilmSynopsis(f);
         var canBookSlot = !!(state.slot && isSlotBookable(state.slot));
         var proceedLabel = !state.slot
           ? t("selectShowtimeFirst")
@@ -3411,22 +2768,14 @@
             '<div>' +
               '<h1>' + esc(getFilmDisplayTitle(f)) + '</h1>' +
               '<p class="mut" style="margin:6px 0 10px">' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(f.len) + ' • ' + esc(t("rated")) + ' ' + esc(f.r) + '</p>' +
-              '<div class="lang-row" style="margin-bottom:8px">' +
-                '<span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("platformsLabel")) + ':</span>' +
-                plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") +
-              '</div>' +
-              '<div class="lang-row" style="margin-bottom:14px">' +
-                '<span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("languagesLabel")) + ':</span>' +
-                langs.map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") +
-              '</div>' +
+              '<div class="lang-row" style="margin-bottom:8px"><span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("platformsLabel")) + ':</span>' + plats.map(function (pl) { return '<span class="plat-tag">' + esc(pl) + '</span>'; }).join("") + '</div>' +
+              '<div class="lang-row" style="margin-bottom:14px"><span class="mut" style="font-size:0.84rem;font-weight:600;margin-right:4px">' + esc(t("languagesLabel")) + ':</span>' + langs.map(function (lg) { return '<span class="lang-tag">' + esc(lg) + '</span>'; }).join("") + '</div>' +
               '<p style="max-width:60ch;color:var(--muted)">' + esc(synopsis || t("synopsisFallback")) + '</p>' +
               '<h2 style="margin-top:24px">' + esc(t("stepDate")) + '</h2>' +
               '<div class="chips" role="group" aria-label="' + esc(t("stepDate")) + '">' +
                 [0, 1, 2, 3, 4].map(function (i) {
                   var d = dayInfo(i);
-                  return '<button class="chip" data-day="' + i + '" aria-pressed="' + (state.day === i) + '">' +
-                    esc(d.lab) + '<small>' + esc(d.sub) + '</small>' +
-                  '</button>';
+                  return '<button class="chip" data-day="' + i + '" aria-pressed="' + (state.day === i) + '">' + esc(d.lab) + '<small>' + esc(d.sub) + '</small></button>';
                 }).join("") +
               '</div>' +
               '<h2>' + esc(t("stepHallTime")) + '</h2>' +
@@ -3437,39 +2786,34 @@
                       var slotLang = normalizeLangLabel(slotItem.lang);
                       var plat = normalizePlatform(slotItem.format, slotItem.hall);
                       var bookable = isSlotBookable(slotItem);
-                      return '<button class="chip' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
-                        esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
-                        '<small>' + esc(slotItem.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
-                      '</button>';
+                      return '<div style="display:flex;flex-direction:column;gap:4px">' +
+                        '<button class="chip' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
+                          esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
+                          '<small>' + esc(slotItem.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
+                        '</button>' +
+                        '<div style="padding-left:4px;font-size:0.76rem">' + renderBranchAddressLink(slotItem.branch, false) + '</div>' +
+                      '</div>';
                     }).join("")
                   : '<p class="mut">' + esc(t("noShowingsDay")) + '</p>') +
               '</div>' +
-              '<button class="btn" id="proceedSeatsBtn" ' + (canBookSlot ? "" : "disabled") + '>' +
-                esc(proceedLabel) +
-              '</button>' +
+              '<button class="btn" id="proceedSeatsBtn" ' + (canBookSlot ? "" : "disabled") + '>' + esc(proceedLabel) + '</button>' +
             '</div>' +
           '</div>';
       }
 
       function renderSeatMap() {
-        var taken = takenSeats();
-        var slotLang = normalizeLangLabel(state.slot.lang);
-        var plat = normalizePlatform(state.slot.format, state.slot.hall);
+        var taken = takenSeats(), slotLang = normalizeLangLabel(state.slot.lang), plat = normalizePlatform(state.slot.format, state.slot.hall);
         return '<div class="screen"></div>' +
-          '<p class="mut" style="text-align:center;font-size:0.8rem;margin-bottom:12px">' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + ' — ' + esc(state.slot.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ' • ' + state.slot.price + ' AZN)</p>' +
+          '<p class="mut" style="text-align:center;font-size:0.8rem;margin-bottom:4px">' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + ' — ' + esc(state.slot.hall) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ' • ' + state.slot.price + ' AZN)</p>' +
+          '<p style="text-align:center;font-size:0.78rem;margin-bottom:12px">' + renderBranchAddressLink(state.slot.branch, false) + '</p>' +
           '<div class="seats">' +
             ROWS.map(function (r) {
               var rowHtml = '<div class="sr"><span class="rl">' + r + '</span>';
               for (var c = 1; c <= LEFT + RIGHT; c++) {
-                var seatId = r + c;
-                var isTaken = !!taken[seatId];
-                var isSelected = state.seats.indexOf(seatId) > -1;
+                var seatId = r + c, isTaken = !!taken[seatId], isSelected = state.seats.indexOf(seatId) > -1;
                 rowHtml += (c === LEFT + 1 ? '<span class="gap"></span>' : "") +
                   '<button class="seat' + (isSelected ? " v" : "") + '" data-seat="' + seatId + '" ' +
-                  (isTaken ? "disabled " : "") +
-                  'aria-pressed="' + isSelected + '" ' +
-                  'aria-label="' + r + c + '">' +
-                  c + '</button>';
+                  (isTaken ? "disabled " : "") + 'aria-pressed="' + isSelected + '" aria-label="' + r + c + '">' + c + '</button>';
               }
               return rowHtml + '</div>';
             }).join("") +
@@ -3482,14 +2826,12 @@
       }
 
       function renderSummary(actionHtml) {
-        var f = state.film;
-        var d = dayInfo(state.day);
-        var slotLang = normalizeLangLabel(state.slot.lang);
-        var plat = normalizePlatform(state.slot.format, state.slot.hall);
+        var f = state.film, d = dayInfo(state.day), slotLang = normalizeLangLabel(state.slot.lang), plat = normalizePlatform(state.slot.format, state.slot.hall);
         return '<aside class="box sum" aria-label="' + esc(t("bookingSummary")) + '">' +
           '<h3 style="margin-bottom:10px">' + esc(t("bookingSummary")) + '</h3>' +
           '<div class="r"><span>' + esc(t("filmLabel")) + '</span><b>' + esc(getFilmDisplayTitle(f)) + '</b></div>' +
           '<div class="r"><span>' + esc(t("cinemaLabel")) + '</span><b>' + esc(state.slot.cinema || getCinemaForBranch(state.slot.branch)) + ' / ' + esc(getBranchLabel(state.slot.branch)) + '</b></div>' +
+          '<div class="r"><span>' + esc(t("addressLabel")) + '</span><b>' + renderBranchAddressLink(state.slot.branch, false) + '</b></div>' +
           '<div class="r"><span>' + esc(t("platformLabel")) + '</span><b>' + esc(plat) + '</b></div>' +
           '<div class="r"><span>' + esc(t("hallLangLabel")) + '</span><b>' + esc(state.slot.hall) + ' (' + esc(slotLang) + ')</b></div>' +
           '<div class="r"><span>' + esc(t("sessionLabel")) + '</span><b>' + esc(d.lab) + ' ' + esc(d.sub) + ', ' + esc(state.slot.time) + '</b></div>' +
@@ -3556,8 +2898,7 @@
         for (var i = 0; i < ticketId.length; i++) seed += ticketId.charCodeAt(i) * (i + 3);
         var cells = "";
         for (var j = 0; j < 289; j++) {
-          var x = j % 17;
-          var y = Math.floor(j / 17);
+          var x = j % 17, y = Math.floor(j / 17);
           var inFinder = (x < 5 && y < 5) || (x > 11 && y < 5) || (x < 5 && y > 11);
           var dark = inFinder
             ? ((x % 4 === 0 || y % 4 === 0 || x === 16 || y === 16 || x === 12 || y === 12) ? 1 : 0)
@@ -3567,13 +2908,21 @@
         return '<div class="qr" role="img" aria-label="' + esc(ticketId) + '">' + cells + '</div>';
       }
 
+      function extractBranchFromTicketHall(hallStr) {
+        var raw = String(hallStr || "");
+        var head = raw.split("—")[0].trim();
+        return canonicalBranchName(head) || canonicalBranchName(raw) || "";
+      }
+
       function renderTicketCard(ticket, allowCancel) {
         var statusTag = ticket.cancelled ? '<span class="tag">' + esc(t("cancelled")) + '</span>' : '<span class="tag">' + esc(t("valid")) + '</span>';
         var guestTag = ticket.guest ? '<span class="tag">' + esc(t("guestBadge")) + '</span>' : '';
+        var branchName = extractBranchFromTicketHall(ticket.hall);
         return '<div class="tk">' +
           '<div>' +
             '<h3>' + esc(ticket.title) + statusTag + guestTag + '</h3>' +
             '<p>' + esc(ticket.when) + ' • ' + esc(ticket.hall) + '</p>' +
+            (branchName ? '<p>' + renderBranchAddressLink(branchName, false) + '</p>' : '') +
             '<p>' + esc(t("seatsWord")) + ': <b>' + esc(ticket.seats.join(", ")) + '</b></p>' +
             '<p>' + esc(t("paidWord")) + ': ' + ticket.total + ' AZN</p>' +
             '<p class="mut">' + esc(t("ticketWord")) + ' ' + esc(ticket.id) + '</p>' +
@@ -3599,8 +2948,7 @@
           '<button class="btn alt full" type="button" data-act="guest">' + esc(t("continueAsGuest")) + '</button>' +
           (isRegister ? "" : '<p style="margin-top:12px"><button class="back" data-go="forgot">' + esc(t("forgotPassword")) + '</button></p>') +
           '<p class="mut" style="margin-top:12px;font-size:0.88rem">' +
-            (isRegister
-              ? esc(t("haveAccount")) + '<button class="back" data-go="login">' + esc(t("logIn")) + '</button>'
+            (isRegister ? esc(t("haveAccount")) + '<button class="back" data-go="login">' + esc(t("logIn")) + '</button>'
               : esc(t("newHere")) + '<button class="back" data-go="register">' + esc(t("createAccount")) + '</button>') +
           '</p>' +
         '</div>';
@@ -3610,53 +2958,36 @@
       function viewRegister() { return authForm(true); }
 
       function viewForgot() {
-        return '<div class="auth box">' +
-          '<h1 style="font-size:1.75rem">' + esc(t("resetTitle")) + '</h1>' +
-          '<p class="mut" style="margin:6px 0 12px">' + esc(t("resetSub")) + '</p>' +
-          '<form id="ff" novalidate>' +
-            '<label for="re">' + esc(t("email")) + '</label><input id="re" type="email" autocomplete="email">' +
-            '<div class="err" id="er" role="alert"></div>' +
-            '<button class="btn full" type="submit" style="margin-top:8px">' + esc(t("sendReset")) + '</button>' +
-          '</form>' +
-          '<p style="margin-top:14px"><button class="back" data-go="login">' + esc(t("backToLogin")) + '</button></p>' +
-        '</div>';
+        return '<div class="auth box"><h1 style="font-size:1.75rem">' + esc(t("resetTitle")) + '</h1><p class="mut" style="margin:6px 0 12px">' + esc(t("resetSub")) + '</p>' +
+          '<form id="ff" novalidate><label for="re">' + esc(t("email")) + '</label><input id="re" type="email" autocomplete="email"><div class="err" id="er" role="alert"></div>' +
+          '<button class="btn full" type="submit" style="margin-top:8px">' + esc(t("sendReset")) + '</button></form>' +
+          '<p style="margin-top:14px"><button class="back" data-go="login">' + esc(t("backToLogin")) + '</button></p></div>';
       }
 
       function viewReset() {
-        return '<div class="auth box">' +
-          '<h1 style="font-size:1.75rem">' + esc(t("newPasswordTitle")) + '</h1>' +
-          '<p class="mut" style="margin:6px 0 12px">' + esc(t("newPasswordSub")) + '</p>' +
-          '<form id="rf" novalidate>' +
-            '<label for="rp">' + esc(t("newPasswordTitle")) + '</label><input id="rp" type="password" autocomplete="new-password">' +
-            '<label for="rq">' + esc(t("repeatPassword")) + '</label><input id="rq" type="password" autocomplete="new-password">' +
-            '<div class="err" id="er" role="alert"></div>' +
-            '<button class="btn full" type="submit" style="margin-top:8px">' + esc(t("savePassword")) + '</button>' +
-          '</form>' +
-        '</div>';
+        return '<div class="auth box"><h1 style="font-size:1.75rem">' + esc(t("newPasswordTitle")) + '</h1><p class="mut" style="margin:6px 0 12px">' + esc(t("newPasswordSub")) + '</p>' +
+          '<form id="rf" novalidate><label for="rp">' + esc(t("newPasswordTitle")) + '</label><input id="rp" type="password" autocomplete="new-password">' +
+          '<label for="rq">' + esc(t("repeatPassword")) + '</label><input id="rq" type="password" autocomplete="new-password"><div class="err" id="er" role="alert"></div>' +
+          '<button class="btn full" type="submit" style="margin-top:8px">' + esc(t("savePassword")) + '</button></form></div>';
       }
 
       function doForgot() {
-        var er = document.getElementById("er");
-        var em = document.getElementById("re").value.trim().toLowerCase();
+        var er = document.getElementById("er"), em = document.getElementById("re").value.trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { er.textContent = t("errEmailInvalid"); return; }
         er.textContent = t("loading");
         var redirectParam = (location.protocol === "http:" || location.protocol === "https:") && location.origin && location.origin !== "null" ? "?redirect_to=" + encodeURIComponent(location.origin + location.pathname) : "";
         supabaseRequest("/auth/v1/recover" + redirectParam, { method: "POST", body: { email: em } })
-          .then(function () { er.textContent = t("msgResetSent"); })
-          .catch(function (err) { er.textContent = err.message; });
+          .then(function () { er.textContent = t("msgResetSent"); }).catch(function (err) { er.textContent = err.message; });
       }
 
       function doReset() {
-        var er = document.getElementById("er");
-        var pw = document.getElementById("rp").value;
-        var pq = document.getElementById("rq").value;
+        var er = document.getElementById("er"), pw = document.getElementById("rp").value, pq = document.getElementById("rq").value;
         if (pw.length < 8) { er.textContent = t("errPassMin"); return; }
         if (pw !== pq) { er.textContent = t("errPassMatch"); return; }
         if (!session) { go("login"); return; }
         er.textContent = t("loading");
         supabaseRequest("/auth/v1/user", { method: "PUT", tok: session.access_token, body: { password: pw } })
-          .then(function () { er.textContent = t("msgPassSaved"); setTimeout(function () { go("home"); }, 1200); })
-          .catch(function (err) { er.textContent = err.message; });
+          .then(function () { er.textContent = t("msgPassSaved"); setTimeout(function () { go("home"); }, 1200); }).catch(function (err) { er.textContent = err.message; });
       }
 
       function consumeAuthHash() {
@@ -3669,16 +3000,13 @@
         });
         if (params.error_description) {
           history.replaceState(null, "", location.pathname + location.search);
-          state.view = "login";
-          state.message = params.error_description;
-          return null;
+          state.view = "login"; state.message = params.error_description; return null;
         }
         if (!params.access_token) return null;
         history.replaceState(null, "", location.pathname + location.search);
         return supabaseRequest("/auth/v1/user", { tok: params.access_token }).then(function (u) {
           setSession({
-            access_token: params.access_token,
-            refresh_token: params.refresh_token,
+            access_token: params.access_token, refresh_token: params.refresh_token,
             expires_at: +params.expires_at || Math.floor(Date.now() / 1000) + (+params.expires_in || 3600),
             user: { id: u.id, email: u.email, name: (u.user_metadata && u.user_metadata.name) || u.email, isGuest: false }
           });
@@ -3686,62 +3014,43 @@
         });
       }
 
-      function startAfterAuth() {
-        var next = state.nextView || "home";
-        state.nextView = null;
-        go(next);
-      }
+      function startAfterAuth() { var next = state.nextView || "home"; state.nextView = null; go(next); }
 
       function logout() {
-        session = null;
-        save("lc_sb", null);
-        guestMemory.user = null;
-        state.user = null;
-        stopTimer();
-        state.seats = [];
-        go("home");
+        session = null; save("lc_sb", null); guestMemory.user = null; state.user = null;
+        stopTimer(); state.seats = []; go("home");
       }
 
       function handleAuthSubmit(formEl) {
-        var isRegister = formEl.dataset.reg === "1";
-        var er = document.getElementById("er");
-        var em = document.getElementById("re").value.trim().toLowerCase();
-        var pw = document.getElementById("rp").value;
-        var errMsg = "";
-
+        var isRegister = formEl.dataset.reg === "1", er = document.getElementById("er");
+        var em = document.getElementById("re").value.trim().toLowerCase(), pw = document.getElementById("rp").value, errMsg = "";
         if (isRegister) {
-          var nm = document.getElementById("rn").value.trim();
-          var pq = document.getElementById("rq").value;
+          var nm = document.getElementById("rn").value.trim(), pq = document.getElementById("rq").value;
           if (nm.length < 2) errMsg = t("errNameMin");
           else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) errMsg = t("errEmailInvalid");
           else if (pw.length < 8) errMsg = t("errPassMin");
           else if (pw !== pq) errMsg = t("errPassMatch");
           if (errMsg) { er.textContent = errMsg; return; }
-
           er.textContent = t("loading");
           supabaseRequest("/auth/v1/signup", { method: "POST", body: { email: em, password: pw, data: { name: nm } } })
             .then(function (json) {
               if (json && json.access_token) { setSession(buildSession(json)); startAfterAuth(); }
               else if (json && (json.user || json).identities && !(json.user || json).identities.length) er.textContent = t("msgEmailTaken");
               else er.textContent = t("msgCheckEmail");
-            })
-            .catch(function (err) { er.textContent = err.message; });
+            }).catch(function (err) { er.textContent = err.message; });
         } else {
           if (!em || !pw) { er.textContent = t("errEmailPassReq"); return; }
           er.textContent = t("loading");
           supabaseRequest("/auth/v1/token?grant_type=password", { method: "POST", body: { email: em, password: pw } })
-            .then(function (json) { setSession(buildSession(json)); startAfterAuth(); })
-            .catch(function (err) { er.textContent = err.message; });
+            .then(function (json) { setSession(buildSession(json)); startAfterAuth(); }).catch(function (err) { er.textContent = err.message; });
         }
       }
 
       function viewTickets() {
         var list = state.tickets;
         return '<h1 style="margin-bottom:20px">' + esc(t("myTicketsTitle")) + (isGuestUser() ? ' <span class="tag">' + esc(t("guestMode")) + '</span>' : '') + '</h1>' +
-          (list === null
-            ? '<p class="mut">' + esc(t("loading")) + '</p>'
-            : list.length
-              ? list.map(function (tkt) { return renderTicketCard(tkt, true); }).join("")
+          (list === null ? '<p class="mut">' + esc(t("loading")) + '</p>'
+            : list.length ? list.map(function (tkt) { return renderTicketCard(tkt, true); }).join("")
               : '<div class="box"><p>' + esc(t("noTicketsYet")) + '</p><button class="btn" style="margin-top:14px" data-go="home">' + esc(t("browseFilms")) + '</button></div>');
       }
 
@@ -3750,26 +3059,19 @@
         document.getElementById("n-home").textContent = t("nowShowing");
         document.getElementById("n-tickets").textContent = t("myTickets");
         document.getElementById("footerCred").textContent = t("footerCred");
-
         ["en", "az", "ru"].forEach(function (code) {
           var lBtn = document.querySelector('#langSwitch button[data-lang="' + code + '"]');
           if (lBtn) lBtn.setAttribute("aria-pressed", state.lang === code ? "true" : "false");
         });
-
         var views = {
           home: viewHome, film: viewFilm, seats: viewSeats, pay: viewPay, done: viewDone,
           tickets: viewTickets, login: viewLogin, register: viewRegister, forgot: viewForgot, reset: viewReset
         };
         appEl.innerHTML = views[state.view]();
-
         document.getElementById("n-home").setAttribute("aria-current", state.view === "tickets" ? "false" : "page");
         document.getElementById("n-tickets").setAttribute("aria-current", state.view === "tickets" ? "page" : "false");
-
         document.getElementById("acct").innerHTML = state.user
-          ? '<button type="button" class="acct-chip clickable" data-act="profile" title="' + esc(t("editPfpTooltip")) + '">' +
-              renderUserAvatar(state.user, false) +
-              '<span>' + esc(isGuestUser() ? t("guestBadge") : state.user.name.split(" ")[0]) + '</span>' +
-            '</button>' +
+          ? '<button type="button" class="acct-chip clickable" data-act="profile" title="' + esc(t("editPfpTooltip")) + '">' + renderUserAvatar(state.user, false) + '<span>' + esc(isGuestUser() ? t("guestBadge") : state.user.name.split(" ")[0]) + '</span></button>' +
             (isGuestUser() ? '<button class="nav-link" data-go="login">' + esc(t("signIn")) + '</button>' : '') +
             '<button class="nav-link" data-act="out">' + esc(isGuestUser() ? t("exitGuest") : t("logOut")) + '</button>'
           : '<button class="nav-link" data-act="guest">' + esc(t("guestMode")) + '</button>' +
@@ -3788,16 +3090,10 @@
         state.secondsLeft = 300;
         var timerEl = document.getElementById("tm");
         function tick() {
-          var mins = Math.floor(state.secondsLeft / 60);
-          var secs = state.secondsLeft % 60;
+          var mins = Math.floor(state.secondsLeft / 60), secs = state.secondsLeft % 60;
           if (timerEl) timerEl.textContent = mins + ":" + (secs < 10 ? "0" : "") + secs;
           if (state.secondsLeft <= 0) {
-            stopTimer();
-            state.seats = [];
-            state.view = "seats";
-            state.message = t("errSessionExpired");
-            render();
-            return;
+            stopTimer(); state.seats = []; state.view = "seats"; state.message = t("errSessionExpired"); render(); return;
           }
           state.secondsLeft--;
         }
@@ -3806,60 +3102,34 @@
       }
 
       function handlePayment() {
-        var val = function (id) {
-          var el = document.getElementById(id);
-          return el ? el.value.trim() : "";
-        };
-        var er = document.getElementById("er");
-        var guest = isGuestUser();
+        var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+        var er = document.getElementById("er"), guest = isGuestUser();
         var nm = val("nm"), em = guest ? "" : val("em"), cn = val("cn").replace(/\s/g, ""), ex = val("ex"), cv = val("cv"), errMsg = "";
-
         if (nm.length < 2) errMsg = t("errNameMin");
         else if (!guest && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) errMsg = t("errEmailInvalid");
         else if (!/^\d{16}$/.test(cn)) errMsg = t("errCard16");
         else if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(ex)) errMsg = t("errExpiryFormat");
         else if (!/^\d{3}$/.test(cv)) errMsg = t("errCvc3");
-
         if (errMsg) { er.textContent = errMsg; return; }
 
         var btn = document.getElementById("paybtn");
-        btn.disabled = true;
-        er.textContent = t("loading");
+        btn.disabled = true; er.textContent = t("loading");
 
-        var key = showKey();
-        var d = dayInfo(state.day);
+        var key = showKey(), d = dayInfo(state.day);
         var ticketCode = (guest ? "PCG-" : "PC-") + Math.random().toString(36).slice(2, 8).toUpperCase();
-        var seats = state.seats.slice();
-        var tot = orderTotal();
-        var whenText = d.lab + " " + d.sub + ", " + state.slot.time;
-        var filmObj = state.film;
-        var slotLang = normalizeLangLabel(state.slot.lang);
-        var plat = normalizePlatform(state.slot.format, state.slot.hall);
+        var seats = state.seats.slice(), tot = orderTotal(), whenText = d.lab + " " + d.sub + ", " + state.slot.time, filmObj = state.film;
+        var slotLang = normalizeLangLabel(state.slot.lang), plat = normalizePlatform(state.slot.format, state.slot.hall);
         var hallLabel = state.slot.branch + " — " + state.slot.hall + " (" + plat + " • " + slotLang + ")";
 
         if (guest) {
           var existingGuest = getGuestBookedSeatsForKey(key);
-          var clash = seats.some(function (s) { return existingGuest.indexOf(s) > -1; });
-          if (clash) {
-            btn.disabled = false;
-            state.seats = [];
-            stopTimer();
-            state.view = "seats";
-            state.message = t("seatTaken");
-            render();
-            loadBookedSeats();
-            return;
+          if (seats.some(function (s) { return existingGuest.indexOf(s) > -1; })) {
+            btn.disabled = false; state.seats = []; stopTimer(); state.view = "seats"; state.message = t("seatTaken"); render(); loadBookedSeats(); return;
           }
           addGuestBookedSeats(key, seats);
-          var guestTicket = {
-            id: ticketCode, title: getFilmDisplayTitle(filmObj), when: whenText, hall: hallLabel,
-            seats: seats, total: tot, email: "", key: key, cancelled: false, guest: true, mail: false
-          };
+          var guestTicket = { id: ticketCode, title: getFilmDisplayTitle(filmObj), when: whenText, hall: hallLabel, seats: seats, total: tot, email: "", key: key, cancelled: false, guest: true, mail: false };
           guestMemory.tickets.unshift(guestTicket);
-          state.lastTicket = guestTicket;
-          state.seats = [];
-          go("done");
-          return;
+          state.lastTicket = guestTicket; state.seats = []; go("done"); return;
         }
 
         var uid = state.user.id;
@@ -3871,100 +3141,52 @@
         }).then(function () {
           return supabaseRequest("/rest/v1/bookings", {
             method: "POST",
-            body: {
-              code: ticketCode, film_id: filmObj.numId, film_title: getFilmDisplayTitle(filmObj), show_key: key,
-              when_text: whenText, hall: hallLabel, seats: seats, total: +tot, email: em
-            }
+            body: { code: ticketCode, film_id: filmObj.numId, film_title: getFilmDisplayTitle(filmObj), show_key: key, when_text: whenText, hall: hallLabel, seats: seats, total: +tot, email: em }
           }).catch(function (err) {
-            return supabaseRequest("/rest/v1/booked_seats?" + seatQuery(key, seats), { method: "DELETE" })
-              .then(function () { throw err; });
+            return supabaseRequest("/rest/v1/booked_seats?" + seatQuery(key, seats), { method: "DELETE" }).then(function () { throw err; });
           });
         }).then(function () {
           var ticket = { id: ticketCode, title: getFilmDisplayTitle(filmObj), when: whenText, hall: hallLabel, seats: seats, total: tot, email: em, key: key, cancelled: false };
-          return sendReceiptEmail(ticket).then(function (sent) {
-            ticket.mail = sent;
-            state.lastTicket = ticket;
-            state.seats = [];
-            go("done");
-          });
+          return sendReceiptEmail(ticket).then(function (sent) { ticket.mail = sent; state.lastTicket = ticket; state.seats = []; go("done"); });
         }).catch(function (err) {
           btn.disabled = false;
-          if (err.clash) {
-            state.seats = [];
-            stopTimer();
-            state.view = "seats";
-            state.message = t("seatTaken");
-            render();
-            loadBookedSeats();
-          } else {
-            er.textContent = err.message;
-          }
+          if (err.clash) { state.seats = []; stopTimer(); state.view = "seats"; state.message = t("seatTaken"); render(); loadBookedSeats(); }
+          else { er.textContent = err.message; }
         });
       }
 
       appEl.addEventListener("click", function (e) {
+        if (e.target.closest("a.addr-link")) return;
         var btn = e.target.closest("button");
         if (!btn) return;
         var ds = btn.dataset;
-
-        if (btn.id === "toggleMobileFilters") {
-          state.mobileFiltersOpen = !state.mobileFiltersOpen;
-          render();
-        } else if (btn.id === "refreshScheduleBtn") {
-          state.loadingSchedule = true;
-          state.scheduleMode = "refreshing";
-          render();
-          syncParkCinemaSchedule();
-        } else if (btn.id === "proceedSeatsBtn") {
-          if (state.slot && isSlotBookable(state.slot)) go("seats");
-        } else if (ds.trailer) {
-          openTrailer(ds.trailer);
-        } else if (ds.act === "guest") {
-          enterGuestMode();
-        } else if (ds.film) {
+        if (btn.id === "toggleMobileFilters") { state.mobileFiltersOpen = !state.mobileFiltersOpen; render(); }
+        else if (btn.id === "refreshScheduleBtn") { state.loadingSchedule = true; state.scheduleMode = "refreshing"; render(); syncParkCinemaSchedule(); }
+        else if (btn.id === "proceedSeatsBtn") { if (state.slot && isSlotBookable(state.slot)) go("seats"); }
+        else if (ds.trailer) { openTrailer(ds.trailer); }
+        else if (ds.act === "guest") { enterGuestMode(); }
+        else if (ds.film) {
           state.film = state.films.filter(function (f) { return String(f.id) === String(ds.film); })[0];
-          state.highlightFilmId = ds.film;
-          state.day = 0; state.slot = null; state.seats = [];
-          go("film");
-        } else if (ds.branch) {
-          state.branch = ds.branch;
-          state.cinema = getCinemaForBranch(ds.branch);
-          render();
-        } else if (ds.cinema) {
-          state.cinema = ds.cinema;
-          state.branch = "All";
-          render();
-        } else if (ds.platform) {
-          state.platform = ds.platform;
-          render();
-        } else if (ds.genre) {
-          state.genre = ds.genre;
-          render();
-        } else if (ds.day !== undefined) {
-          state.day = +ds.day; state.slot = null; state.seats = [];
-          render();
-        } else if (ds.slot !== undefined) {
-          state.slot = getShowtimes(state.film, state.day)[+ds.slot];
-          state.seats = [];
-          render();
-        } else if (ds.seat) {
+          state.highlightFilmId = ds.film; state.day = 0; state.slot = null; state.seats = []; go("film");
+        }
+        else if (ds.branch) { state.branch = ds.branch; state.cinema = getCinemaForBranch(ds.branch); render(); }
+        else if (ds.cinema) { state.cinema = ds.cinema; state.branch = "All"; render(); }
+        else if (ds.platform) { state.platform = ds.platform; render(); }
+        else if (ds.genre) { state.genre = ds.genre; render(); }
+        else if (ds.day !== undefined) { state.day = +ds.day; state.slot = null; state.seats = []; render(); }
+        else if (ds.slot !== undefined) { state.slot = getShowtimes(state.film, state.day)[+ds.slot]; state.seats = []; render(); }
+        else if (ds.seat) {
           var idx = state.seats.indexOf(ds.seat);
-          if (idx > -1) state.seats.splice(idx, 1);
-          else if (state.seats.length < 8) state.seats.push(ds.seat);
-          var scrollY = window.scrollY;
-          render();
-          window.scrollTo(0, scrollY);
-        } else if (ds.cancel) {
+          if (idx > -1) state.seats.splice(idx, 1); else if (state.seats.length < 8) state.seats.push(ds.seat);
+          var scrollY = window.scrollY; render(); window.scrollTo(0, scrollY);
+        }
+        else if (ds.cancel) {
           (function (code) {
             var ticket = (state.tickets || []).filter(function (item) { return item.id === code; })[0];
             if (!ticket) return;
             if (isGuestUser() || ticket.guest) {
-              guestMemory.tickets.forEach(function (item) {
-                if (item.id === code) item.cancelled = true;
-              });
-              removeGuestBookedSeats(ticket.key, ticket.seats);
-              loadTickets();
-              return;
+              guestMemory.tickets.forEach(function (item) { if (item.id === code) item.cancelled = true; });
+              removeGuestBookedSeats(ticket.key, ticket.seats); loadTickets(); return;
             }
             refreshSessionIfNeeded().then(function () {
               return supabaseRequest("/rest/v1/bookings?code=eq." + encodeURIComponent(code), { method: "PATCH", body: { cancelled: true } });
@@ -3972,18 +3194,13 @@
               return supabaseRequest("/rest/v1/booked_seats?" + seatQuery(ticket.key, ticket.seats), { method: "DELETE" });
             }).then(loadTickets).catch(function (err) { alert(err.message); });
           })(ds.cancel);
-        } else if (btn.id === "paybtn") {
-          handlePayment();
-        } else if (ds.go) {
-          go(ds.go);
         }
+        else if (btn.id === "paybtn") { handlePayment(); }
+        else if (ds.go) { go(ds.go); }
       });
 
       appEl.addEventListener("change", function (e) {
-        if (e.target.id === "tp") {
-          state.ticketType = e.target.value;
-          render();
-        }
+        if (e.target.id === "tp") { state.ticketType = e.target.value; render(); }
       });
 
       appEl.addEventListener("input", function (e) {
@@ -4016,34 +3233,19 @@
       });
 
       modalRoot.addEventListener("click", function (e) {
-        if (e.target.id === "trailerBackdrop" || e.target.id === "closeTrailerBtn") {
-          closeTrailer();
-        } else if (e.target.id === "profileBackdrop" || e.target.id === "closeProfileBtn") {
-          closeProfileModal();
-        } else if (e.target.id === "triggerPfpUpload") {
-          var inp = document.getElementById("pfpFileInput");
-          if (inp) inp.click();
-        } else if (e.target.id === "removePfpBtn") {
-          setUserAvatarData(state.user, null);
-          render();
-          renderModal();
-        } else if (e.target.id === "profileSignInBtn") {
-          closeProfileModal();
-          go("login");
-        }
+        if (e.target.id === "trailerBackdrop" || e.target.id === "closeTrailerBtn") closeTrailer();
+        else if (e.target.id === "profileBackdrop" || e.target.id === "closeProfileBtn") closeProfileModal();
+        else if (e.target.id === "triggerPfpUpload") { var inp = document.getElementById("pfpFileInput"); if (inp) inp.click(); }
+        else if (e.target.id === "removePfpBtn") { setUserAvatarData(state.user, null); render(); renderModal(); }
+        else if (e.target.id === "profileSignInBtn") { closeProfileModal(); go("login"); }
       });
 
       modalRoot.addEventListener("change", function (e) {
-        if (e.target.id === "pfpFileInput" && e.target.files && e.target.files[0]) {
-          handleProfileFileUpload(e.target.files[0]);
-        }
+        if (e.target.id === "pfpFileInput" && e.target.files && e.target.files[0]) handleProfileFileUpload(e.target.files[0]);
       });
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") {
-          if (state.trailerModal) closeTrailer();
-          if (state.profileModal) closeProfileModal();
-        }
+        if (e.key === "Escape") { if (state.trailerModal) closeTrailer(); if (state.profileModal) closeProfileModal(); }
       });
 
       var OMDB_KEY = "194edec";
@@ -4069,15 +3271,7 @@
         if (KNOWN_ORIGINAL_TITLES[normT]) return KNOWN_ORIGINAL_TITLES[normT];
         var normOrig = normalizeTitle(film.origTitle);
         if (KNOWN_ORIGINAL_TITLES[normOrig]) return KNOWN_ORIGINAL_TITLES[normOrig];
-
-        var candidates = [
-          film.origTitle,
-          film.title_tr,
-          film.title_az,
-          film.altTitle,
-          film.t,
-          film.title_en
-        ];
+        var candidates = [film.origTitle, film.title_tr, film.title_az, film.altTitle, film.t, film.title_en];
         for (var i = 0; i < candidates.length; i++) {
           var cand = String(candidates[i] || "").trim();
           if (cand && isOwnLanguageTitle(cand)) return cand;
@@ -4085,16 +3279,13 @@
         return String(film.origTitle || film.t || "").trim();
       }
 
-      function filmCacheKey(film) {
-        return normalizeTitle(film && film.t) + "_" + String((film && film.y) || "");
-      }
+      function filmCacheKey(film) { return normalizeTitle(film && film.t) + "_" + String((film && film.y) || ""); }
 
       function applyPosterCacheToFilms() {
         state.films.forEach(function (f) {
           var cached = posterCache[filmCacheKey(f)] || posterCache[f.t];
           if (cached) {
-            if (cached.img) f.img = cached.img;
-            else if (f.parkPoster) f.img = f.parkPoster;
+            if (cached.img) f.img = cached.img; else if (f.parkPoster) f.img = f.parkPoster;
             if (cached.origTitle) f.origTitle = cached.origTitle;
             if (cached.title_en) f.title_en = cached.title_en;
             if (cached.title_az) f.title_az = cached.title_az;
@@ -4115,28 +3306,21 @@
         });
       }
 
-      function normalizeTitle(str) {
-        return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      }
+      function normalizeTitle(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 
       function isPlausibleTitleMatch(queryTitle, candidate) {
-        var qNorm = normalizeTitle(queryTitle);
-        var cTitleNorm = normalizeTitle(candidate && candidate.title);
-        var cOrigNorm = normalizeTitle(candidate && candidate.original_title);
+        var qNorm = normalizeTitle(queryTitle), cTitleNorm = normalizeTitle(candidate && candidate.title), cOrigNorm = normalizeTitle(candidate && candidate.original_title);
         if (!qNorm) return false;
         if (cTitleNorm === qNorm || cOrigNorm === qNorm) return true;
-
         var qNums = (String(queryTitle || "").match(/\b\d+\b/g) || []);
         var cNums = ((((candidate && candidate.title) || "") + " " + ((candidate && candidate.original_title) || "")).match(/\b\d+\b/g) || []);
         if (qNums.length && cNums.join(",") !== qNums.join(",")) return false;
         if (!qNums.length && cNums.length) return false;
-
         var qWords = String(queryTitle || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) {
           return w.length > 1 && !/^\d+$/.test(w) && ["the", "and", "of", "in", "on", "at", "to", "for", "is", "just"].indexOf(w) < 0;
         });
         var cWords = (((candidate && candidate.title) || "") + " " + ((candidate && candidate.original_title) || "")).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
         if (!qWords.length) return false;
-
         var hits = qWords.filter(function (w) { return cWords.indexOf(w) > -1; }).length;
         return hits >= Math.min(2, qWords.length) && hits >= Math.ceil(qWords.length * 0.6);
       }
@@ -4145,24 +3329,14 @@
         var list = (results || []).filter(function (item) { return !!item.poster_path; });
         if (!list.length) list = results || [];
         var target = normalizeTitle(film.t);
-        var exact = list.filter(function (item) {
-          return normalizeTitle(item.title) === target || normalizeTitle(item.original_title) === target;
-        });
+        var exact = list.filter(function (item) { return normalizeTitle(item.title) === target || normalizeTitle(item.original_title) === target; });
         if (exact.length) {
-          exact.sort(function (a, b) {
-            var ya = +String(a.release_date || "").slice(0, 4);
-            var yb = +String(b.release_date || "").slice(0, 4);
-            return Math.abs(ya - film.y) - Math.abs(yb - film.y);
-          });
+          exact.sort(function (a, b) { return Math.abs(+String(a.release_date || "").slice(0, 4) - film.y) - Math.abs(+String(b.release_date || "").slice(0, 4) - film.y); });
           return exact[0];
         }
         var plausible = list.filter(function (item) { return isPlausibleTitleMatch(film.t, item); });
         if (plausible.length) {
-          plausible.sort(function (a, b) {
-            var ya = +String(a.release_date || "").slice(0, 4);
-            var yb = +String(b.release_date || "").slice(0, 4);
-            return Math.abs(ya - film.y) - Math.abs(yb - film.y);
-          });
+          plausible.sort(function (a, b) { return Math.abs(+String(a.release_date || "").slice(0, 4) - film.y) - Math.abs(+String(b.release_date || "").slice(0, 4) - film.y); });
           return plausible[0];
         }
         var qTokens = String(film.t || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) { return w.length > 2; });
@@ -4170,8 +3344,7 @@
           var blob = (((item.title || "") + " " + (item.original_title || "")).toLowerCase());
           return qTokens.some(function (tok) { return blob.indexOf(tok) > -1; });
         });
-        if (anyOverlap.length) return anyOverlap[0];
-        return null;
+        return anyOverlap.length ? anyOverlap[0] : null;
       }
 
       function pickYoutubeTrailerKey(videos) {
@@ -4193,104 +3366,34 @@
 
       function fetchOmdbFallback(title, year) {
         if (!OMDB_KEY || !title) return Promise.resolve(null);
-        var variants = [title];
-        var stripped = String(title).replace(/\b(just|a|is)\b/gi, " ").replace(/\s+/g, " ").trim();
-        if (stripped && stripped.toLowerCase() !== String(title).toLowerCase()) variants.push(stripped);
-
-        function tryVariant(idx) {
-          if (idx >= variants.length) return Promise.resolve(null);
-          var q = variants[idx];
-          var url = "https://www.omdbapi.com/?apikey=" + encodeURIComponent(OMDB_KEY) + "&t=" + encodeURIComponent(q) + (year ? "&y=" + encodeURIComponent(year) : "");
-          return fetch(url)
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) {
-              if (d && d.Response !== "False") {
-                return {
-                  poster: (d.Poster && d.Poster !== "N/A") ? d.Poster : "",
-                  title: d.Title || "",
-                  plot: (d.Plot && d.Plot !== "N/A") ? d.Plot : "",
-                  runtime: (d.Runtime && d.Runtime !== "N/A") ? d.Runtime : "",
-                  genre: (d.Genre && d.Genre !== "N/A") ? d.Genre.split(",").map(function (g) { return g.trim(); }).filter(Boolean) : []
-                };
-              }
-              return year ? fetch("https://www.omdbapi.com/?apikey=" + encodeURIComponent(OMDB_KEY) + "&t=" + encodeURIComponent(q))
-                .then(function (r2) { return r2.ok ? r2.json() : null; })
-                .then(function (d2) {
-                  if (d2 && d2.Response !== "False") {
-                    return {
-                      poster: (d2.Poster && d2.Poster !== "N/A") ? d2.Poster : "",
-                      title: d2.Title || "",
-                      plot: (d2.Plot && d2.Plot !== "N/A") ? d2.Plot : "",
-                      runtime: (d2.Runtime && d2.Runtime !== "N/A") ? d2.Runtime : "",
-                      genre: (d2.Genre && d2.Genre !== "N/A") ? d2.Genre.split(",").map(function (g) { return g.trim(); }).filter(Boolean) : []
-                    };
-                  }
-                  return tryVariant(idx + 1);
-                }) : tryVariant(idx + 1);
-            })
-            .catch(function () { return tryVariant(idx + 1); });
-        }
-        return tryVariant(0).then(function (omdbRes) {
-          if (omdbRes && omdbRes.poster) return omdbRes;
-          return fetch("https://itunes.apple.com/search?media=movie&limit=5&term=" + encodeURIComponent(title))
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (itData) {
-              var results = (itData && itData.results) || [];
-              var target = normalizeTitle(title);
-              var best = results.find(function (x) { return normalizeTitle(x.trackName) === target; }) || results[0];
-              if (best && best.artworkUrl100) {
-                var hiRes = best.artworkUrl100.replace(/100x100bb/i, "600x900bb");
-                return Object.assign({}, omdbRes || {}, {
-                  poster: hiRes,
-                  title: (omdbRes && omdbRes.title) || best.trackName || "",
-                  plot: (omdbRes && omdbRes.plot) || best.longDescription || best.shortDescription || "",
-                  genre: (omdbRes && omdbRes.genre && omdbRes.genre.length) ? omdbRes.genre : (best.primaryGenreName ? [best.primaryGenreName] : [])
-                });
-              }
-              return omdbRes;
-            })
-            .catch(function () { return omdbRes; });
-        }).then(function (resSoFar) {
-          if (resSoFar && resSoFar.poster) return resSoFar;
-          var wikiSlug = encodeURIComponent(String(title || "").trim().replace(/\s+/g, "_"));
-          return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + wikiSlug)
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (wData) {
-              var thumb = wData && ((wData.originalimage && wData.originalimage.source) || (wData.thumbnail && wData.thumbnail.source));
-              if (thumb && !/flag|logo|icon|map|commons-logo/i.test(thumb)) {
-                return Object.assign({}, resSoFar || {}, {
-                  poster: thumb,
-                  plot: (resSoFar && resSoFar.plot) || (wData.extract || "")
-                });
-              }
-              return resSoFar;
-            })
-            .catch(function () { return resSoFar; });
-        });
+        var url = "https://www.omdbapi.com/?apikey=" + encodeURIComponent(OMDB_KEY) + "&t=" + encodeURIComponent(title) + (year ? "&y=" + encodeURIComponent(year) : "");
+        return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (d && d.Response !== "False") {
+            return {
+              poster: (d.Poster && d.Poster !== "N/A") ? d.Poster : "",
+              title: d.Title || "",
+              plot: (d.Plot && d.Plot !== "N/A") ? d.Plot : "",
+              runtime: (d.Runtime && d.Runtime !== "N/A") ? d.Runtime : "",
+              genre: (d.Genre && d.Genre !== "N/A") ? d.Genre.split(",").map(function (g) { return g.trim(); }).filter(Boolean) : []
+            };
+          }
+          return null;
+        }).catch(function () { return null; });
       }
 
       function extractOverviewForLang(movie, translations, isoCode) {
         var list = (translations && translations.translations) || [];
-        var matches = list.filter(function (tr) {
-          return tr.iso_639_1 === isoCode && tr.data && tr.data.overview && tr.data.overview.trim();
-        }).map(function (tr) { return tr.data.overview.trim(); });
-
-        if (isoCode === "en" && movie && movie.overview) {
-          matches.push(movie.overview.trim());
-        }
-        if (!matches.length) return "";
-        return matches.sort(function (a, b) { return b.length - a.length; })[0];
+        var matches = list.filter(function (tr) { return tr.iso_639_1 === isoCode && tr.data && tr.data.overview && tr.data.overview.trim(); })
+          .map(function (tr) { return tr.data.overview.trim(); });
+        if (isoCode === "en" && movie && movie.overview) matches.push(movie.overview.trim());
+        return matches.length ? matches.sort(function (a, b) { return b.length - a.length; })[0] : "";
       }
 
       function extractTitleForLang(movie, translations, isoCode) {
         var list = (translations && translations.translations) || [];
-        var matches = list.filter(function (tr) {
-          return tr.iso_639_1 === isoCode && tr.data && tr.data.title && tr.data.title.trim();
-        }).map(function (tr) { return tr.data.title.trim(); });
-
-        if (isoCode === "en" && movie && movie.title) {
-          matches.push(movie.title.trim());
-        }
+        var matches = list.filter(function (tr) { return tr.iso_639_1 === isoCode && tr.data && tr.data.title && tr.data.title.trim(); })
+          .map(function (tr) { return tr.data.title.trim(); });
+        if (isoCode === "en" && movie && movie.title) matches.push(movie.title.trim());
         return matches.length ? matches[0] : "";
       }
 
@@ -4302,142 +3405,50 @@
           var key = filmCacheKey(f);
           var tmdbPromise = (TMDB_KEY && TMDB_KEY.indexOf("PASTE") !== 0)
             ? tmdbRequest("/search/movie", "&include_adult=false&query=" + encodeURIComponent(f.t))
-                .then(function (json) {
-                  var m = pickMovieMatch(json.results, f);
-                  if (m) return m;
-                  var mappedOrig = KNOWN_ORIGINAL_TITLES[normalizeTitle(f.t)] || f.altTitle;
-                  if (mappedOrig && mappedOrig !== f.t) {
-                    return tmdbRequest("/search/movie", "&include_adult=false&query=" + encodeURIComponent(mappedOrig))
-                      .then(function (j2) { return pickMovieMatch(j2.results, Object.assign({}, f, { t: mappedOrig })); });
-                  }
-                  return null;
-                })
-                .catch(function () { return null; })
+                .then(function (json) { return pickMovieMatch(json.results, f); }).catch(function () { return null; })
             : Promise.resolve(null);
 
           return tmdbPromise.then(function (match) {
-            function tryImagesAndOmdb(tmdbId, fallbackTitle, fallbackYear) {
-              var imgPromise = (tmdbId && TMDB_KEY && TMDB_KEY.indexOf("PASTE") !== 0)
-                ? tmdbRequest("/movie/" + tmdbId + "/images").then(function (imgData) {
-                    var postersArr = (imgData && Array.isArray(imgData.posters)) ? imgData.posters : [];
-                    var best = postersArr.find(function (p) { return p && p.file_path && p.iso_639_1 === "en"; })
-                      || postersArr.find(function (p) { return p && p.file_path; });
-                    return best && best.file_path ? ("https://image.tmdb.org/t/p/w500" + best.file_path) : "";
-                  }).catch(function () { return ""; })
-                : Promise.resolve("");
-              return imgPromise.then(function (tmdbPosterFromImages) {
-                if (tmdbPosterFromImages) return { poster: tmdbPosterFromImages };
-                return fetchOmdbFallback(fallbackTitle, fallbackYear);
-              });
-            }
-
             if (!match) {
-              var fallbackQuery = KNOWN_ORIGINAL_TITLES[normalizeTitle(f.t)] || f.origTitle || f.t;
-              return tryImagesAndOmdb("", fallbackQuery, f.y).then(function (omdb) {
+              return fetchOmdbFallback(f.origTitle || f.t, f.y).then(function (omdb) {
                 var chosenPoster = f.parkPoster || (omdb && omdb.poster) || "";
                 var entry = Object.assign({}, posterCache[key] || {}, { checked: !!chosenPoster });
-                if (chosenPoster) {
-                  entry.img = chosenPoster;
-                  f.img = chosenPoster;
-                }
-                if (omdb && omdb.title && !f.origTitle) {
-                  entry.origTitle = omdb.title;
-                  f.origTitle = omdb.title;
-                }
-                if (omdb && omdb.plot && !f.d) {
-                  entry.d = omdb.plot;
-                  f.d = omdb.plot;
-                }
-                if (omdb && omdb.runtime && f.len === "2h 00m") {
-                  entry.len = omdb.runtime;
-                  f.len = omdb.runtime;
-                }
-                if (omdb && omdb.genre && omdb.genre.length && (!f.g || f.g[0] === "Now Showing")) {
-                  entry.g = omdb.genre;
-                  f.g = omdb.genre;
-                }
+                if (chosenPoster) { entry.img = chosenPoster; f.img = chosenPoster; }
+                if (omdb && omdb.plot && !f.d) { entry.d = omdb.plot; f.d = omdb.plot; }
                 posterCache[key] = entry;
               });
             }
-
             return Promise.all([
               tmdbRequest("/movie/" + match.id).catch(function () { return null; }),
               tmdbRequest("/movie/" + match.id + "/translations").catch(function () { return null; }),
               tmdbRequest("/movie/" + match.id + "/videos").catch(function () { return null; })
             ]).then(function (triple) {
-              var details = triple[0];
-              var tr = triple[1];
-              var vids = triple[2];
+              var details = triple[0], tr = triple[1], vids = triple[2];
               var entry = Object.assign({}, posterCache[key] || {}, { id: match.id, checked: true });
-
               var rawOrig = (details && details.original_title) || match.original_title || f.t;
               var rawEn = extractTitleForLang(details || match, tr, "en") || match.title || f.t;
               var rawAz = extractTitleForLang(null, tr, "az");
               var rawTr = extractTitleForLang(null, tr, "tr");
               var origLangCode = (details && details.original_language) || match.original_language || f.origLang || "";
-
               var ownTitle = (origLangCode === "tr" && isOwnLanguageTitle(rawTr)) ? rawTr
                 : (origLangCode === "az" && isOwnLanguageTitle(rawAz)) ? rawAz
-                : isOwnLanguageTitle(rawOrig) ? rawOrig
-                : isOwnLanguageTitle(rawEn) ? rawEn
-                : isOwnLanguageTitle(f.t) ? f.t
-                : (rawOrig || rawEn || f.t);
-
-              entry.origTitle = ownTitle;
-              f.origTitle = ownTitle;
-              if (isOwnLanguageTitle(rawEn)) { entry.title_en = rawEn; f.title_en = rawEn; }
-              if (isOwnLanguageTitle(rawAz)) { entry.title_az = rawAz; f.title_az = rawAz; }
-              if (isOwnLanguageTitle(rawTr)) { entry.title_tr = rawTr; f.title_tr = rawTr; }
-
-              if (match.poster_path) {
-                entry.img = "https://image.tmdb.org/t/p/w500" + match.poster_path;
-                f.img = entry.img;
-              } else if (f.parkPoster) {
-                entry.img = f.parkPoster;
-                f.img = f.parkPoster;
-              }
-
+                : isOwnLanguageTitle(rawOrig) ? rawOrig : isOwnLanguageTitle(rawEn) ? rawEn : (rawOrig || rawEn || f.t);
+              entry.origTitle = ownTitle; f.origTitle = ownTitle;
+              if (match.poster_path) { entry.img = "https://image.tmdb.org/t/p/w500" + match.poster_path; f.img = entry.img; }
+              else if (f.parkPoster) { entry.img = f.parkPoster; f.img = f.parkPoster; }
               if (match.popularity) { entry.popularity = match.popularity; f.popularity = match.popularity; }
               if (match.vote_count) { entry.voteCount = match.vote_count; f.voteCount = match.vote_count; }
               if (match.vote_average) { entry.voteAverage = match.vote_average; f.voteAverage = match.vote_average; }
-
               var overviewEn = extractOverviewForLang(details || match, tr, "en");
               var overviewAz = extractOverviewForLang(null, tr, "az");
               var overviewRu = extractOverviewForLang(null, tr, "ru");
-
               if (overviewEn) { entry.d = overviewEn; f.d = overviewEn; }
-              entry.d_az = overviewAz || "";
-              f.d_az = entry.d_az;
-              entry.d_ru = overviewRu || "";
-              f.d_ru = entry.d_ru;
-
-              if (details && Array.isArray(details.genres) && details.genres.length) {
-                entry.g = details.genres.map(function (g) { return g.name; });
-                f.g = entry.g;
-              }
-              if (details && details.runtime) {
-                entry.len = Math.floor(details.runtime / 60) + "h " + (details.runtime % 60) + "m";
-                f.len = entry.len;
-              }
+              entry.d_az = overviewAz || ""; f.d_az = entry.d_az;
+              entry.d_ru = overviewRu || ""; f.d_ru = entry.d_ru;
+              if (details && Array.isArray(details.genres) && details.genres.length) { entry.g = details.genres.map(function (g) { return g.name; }); f.g = entry.g; }
+              if (details && details.runtime) { entry.len = Math.floor(details.runtime / 60) + "h " + (details.runtime % 60) + "m"; f.len = entry.len; }
               var tKey = pickYoutubeTrailerKey(vids && vids.results);
-              if (tKey) {
-                entry.trailerKey = tKey;
-                f.trailerKey = tKey;
-              }
-
-              if (!entry.img) {
-                return tryImagesAndOmdb(match.id, f.t, f.y).then(function (omdb) {
-                  if (omdb && omdb.poster) {
-                    entry.img = omdb.poster;
-                    f.img = omdb.poster;
-                    entry.checked = true;
-                  } else {
-                    entry.checked = false;
-                  }
-                  posterCache[key] = entry;
-                });
-              }
-
+              if (tKey) { entry.trailerKey = tKey; f.trailerKey = tKey; }
               posterCache[key] = entry;
             });
           }).catch(function () {});
@@ -4451,14 +3462,12 @@
       }
 
       document.documentElement.lang = state.lang;
-
       var hashPromise = consumeAuthHash();
       if (hashPromise) {
         hashPromise.catch(function () { state.view = "login"; state.message = "Link"; }).then(render);
       } else {
         render();
       }
-
       syncParkCinemaSchedule();
     })();
   </script>

@@ -1206,7 +1206,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
 
       var initialSession = load("lc_sb", null);
-      var cachedLive = load("lc_cinema_live_v11", null);
+      var cachedLive = load("lc_cinema_live_v12", null);
 
       var state = {
         lang: initialLang,
@@ -1328,8 +1328,7 @@
         if (/\bimax\b/.test(combined)) return "IMAX";
         if (/\b4dx\b/.test(combined)) return "4DX";
         if (/_?3d\b/.test(combined)) return "3D";
-        if (/_?2d\b/.test(combined)) return "2D";
-        return "Not listed";
+        return "2D";
       }
 
       function sanitizeHallForBranch(branchName, rawHall, rawFormat) {
@@ -1784,8 +1783,7 @@
         if (/\bimax\b/.test(blob)) return "IMAX";
         if (/\b4dx\b/.test(blob)) return "4DX";
         if (/_?3d\b/.test(blob)) return "3D";
-        if (/_?2d\b/.test(blob)) return "2D";
-        return "Not listed";
+        return "2D";
       }
 
       function extractNextFlightChunks(htmlText) {
@@ -2087,7 +2085,7 @@
         }
         fetchParkFunction().then(function (parkMovies) {
           if (parkMovies && parkMovies.length) {
-            save("lc_cinema_live_v11", { fetchedAt: Date.now(), films: parkMovies });
+            save("lc_cinema_live_v12", { fetchedAt: Date.now(), films: parkMovies });
             state.films = parkMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2104,7 +2102,7 @@
         }).catch(function () {
           return fetchLiveNowPlayingFromTmdb().then(function (tmdbMovies) {
             if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB");
-            save("lc_cinema_live_v11", { fetchedAt: Date.now(), films: tmdbMovies });
+            save("lc_cinema_live_v12", { fetchedAt: Date.now(), films: tmdbMovies });
             state.films = tmdbMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;

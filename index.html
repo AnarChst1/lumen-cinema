@@ -395,7 +395,6 @@
       z-index: 3;
     }
 
-    /* Mobile filter drawer toggle: strictly hidden on desktop (>768px) */
     .mobile-filter-toggle {
       display: none;
     }
@@ -689,12 +688,7 @@
       .sr { gap: 4px; }
     }
 
-    /* =====================================================================
-       MOBILE-ONLY COMFORT & BREATHING ROOM (<= 768px)
-       Desktop (> 768px) remains 100% untouched.
-       ===================================================================== */
     @media (max-width: 768px) {
-      /* 1. Compact, clean sticky top bar */
       .nav-wrap {
         padding: 10px 14px;
         gap: 8px;
@@ -742,12 +736,10 @@
         padding: 3px 9px 3px 4px;
       }
 
-      /* 2. Generous page padding */
       .page-shell {
         padding: 16px 16px 48px;
       }
 
-      /* 3. Comfortable Hero card with uncluttered mobile hierarchy */
       .hero {
         padding: 20px 18px;
         gap: 16px;
@@ -800,7 +792,6 @@
         min-height: 46px;
       }
 
-      /* 4. Collapsible Filter Drawer on Mobile so movies appear immediately */
       .mobile-filter-toggle {
         display: flex;
         align-items: center;
@@ -875,7 +866,6 @@
         align-items: center;
         justify-content: space-between;
       }
-      /* Horizontal swipe strips for chips on mobile */
       .branch-chips,
       .filter-bar .chips[aria-label] {
         flex-wrap: nowrap;
@@ -903,7 +893,6 @@
         padding: 6px 10px;
       }
 
-      /* 5. Spacious 1-column horizontal movie cards on mobile (no cramped 2-col squeeze) */
       .grid {
         grid-template-columns: 1fr;
         gap: 14px;
@@ -978,7 +967,6 @@
         padding: 4px 8px;
       }
 
-      /* 6. Film details, seat map & checkout comfort */
       .film {
         gap: 20px;
       }
@@ -1094,7 +1082,7 @@
         </span>
         <span>
           Lumen<span class="logo-accent">.</span>
-          <span class="logo-sub" id="logoSub">Baku Cinemas • Park Cinema, Nizami &amp; Landmark</span>
+          <span class="logo-sub" id="logoSub">Baku Cinemas • Park Cinema &amp; CinemaPlus</span>
         </span>
       </button>
 
@@ -1120,7 +1108,7 @@
   <div id="modalRoot"></div>
 
   <div class="footer-band">
-    <p class="cred" id="footerCred">Lumen Cinema Baku — Baku cinema venues (Park Cinema branches, Nizami Cinema &amp; Cinema Landmark), verified hall pricing, screening formats &amp; languages, live TMDB metadata &amp; trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    <p class="cred" id="footerCred">Lumen Cinema Baku — Baku cinema venues (Park Cinema &amp; CinemaPlus branches), verified hall pricing, screening formats &amp; languages, live TMDB metadata &amp; trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   </div>
 
   <script>
@@ -1142,9 +1130,7 @@
 
       var CINEMA_GROUPS = [
         { cinema: "Park Cinema", branches: ["Park Bulvar", "Flame Towers", "Metropark", "Deniz Mall"] },
-        { cinema: "CinemaPlus", branches: ["CinemaPlus 28 Mall", "CinemaPlus Aygun Mall", "CinemaPlus Azerbaijan Cinema", "CinemaPlus Ganjlik Mall", "CinemaPlus Deniz Mall", "CinemaPlus Nizami", "CinemaPlus Bakıxanov Mall", "CinemaPlus Amburan Mall"] },
-        { cinema: "Nizami Cinema", branches: ["Nizami"] },
-        { cinema: "Cinema Landmark", branches: ["Cinema Landmark"] }
+        { cinema: "CinemaPlus", branches: ["CinemaPlus 28 Mall", "CinemaPlus Aygun Mall", "CinemaPlus Azerbaijan Cinema", "CinemaPlus Ganjlik Mall", "CinemaPlus Bakıxanov Mall"] }
       ];
       var BAKU_CINEMAS = CINEMA_GROUPS.reduce(function (all, group) {
         return all.concat(group.branches);
@@ -1191,31 +1177,19 @@
           "ganjlik mall": "CinemaPlus Ganjlik Mall",
           "genclik mall": "CinemaPlus Ganjlik Mall",
           "cinemaplus ganjlik mall": "CinemaPlus Ganjlik Mall",
-          "cinemaplus deniz mall": "CinemaPlus Deniz Mall",
-          "nizami": "Nizami",
-          "nizami cinema": "Nizami",
-          "cinemaplus nizami": "CinemaPlus Nizami",
           "bakixanov mall": "CinemaPlus Bakıxanov Mall",
           "baxikhanov mall": "CinemaPlus Bakıxanov Mall",
-          "cinemaplus bakixanov mall": "CinemaPlus Bakıxanov Mall",
-          "amburan mall": "CinemaPlus Amburan Mall",
-          "cinemaplus amburan mall": "CinemaPlus Amburan Mall",
-          "cinema landmark": "Cinema Landmark",
-          "landmark": "Cinema Landmark"
+          "cinemaplus bakixanov mall": "CinemaPlus Bakıxanov Mall"
         };
-        return aliases[k] || raw;
+        return aliases[k] || "";
       }
 
       function getCinemaForBranch(branchName) {
         var canon = canonicalBranchName(branchName);
-        if (/cinemaplus/i.test(canon)) return "CinemaPlus";
-        if (/park cinema/i.test(canon)) return "Park Cinema";
-        if (/landmark/i.test(canon)) return "Cinema Landmark";
-        if (/^nizami(\s+cinema)?$/i.test(canon)) return "Nizami Cinema";
         for (var i = 0; i < CINEMA_GROUPS.length; i++) {
           if (CINEMA_GROUPS[i].branches.indexOf(canon) > -1) return CINEMA_GROUPS[i].cinema;
         }
-        return "CinemaPlus";
+        return "";
       }
 
       function getBranchLabel(branchName) {
@@ -1223,17 +1197,6 @@
       }
 
       function syncVenueGroups(venues) {
-        (venues || []).forEach(function (venue) {
-          if (!venue || !venue.branch) return;
-          var canonBranch = canonicalBranchName(venue.branch);
-          var cinemaName = venue.cinema || getCinemaForBranch(canonBranch);
-          var group = CINEMA_GROUPS.filter(function (item) { return item.cinema === cinemaName; })[0];
-          if (!group) {
-            group = { cinema: cinemaName, branches: [] };
-            CINEMA_GROUPS.push(group);
-          }
-          if (group.branches.indexOf(canonBranch) < 0) group.branches.push(canonBranch);
-        });
         BAKU_CINEMAS = CINEMA_GROUPS.reduce(function (all, group) {
           return all.concat(group.branches);
         }, []);
@@ -1252,7 +1215,7 @@
 
       var I18N = {
         en: {
-          logoSub: "Baku Cinemas • Park Cinema, Nizami & Landmark",
+          logoSub: "Baku Cinemas • Park Cinema & CinemaPlus",
           nowShowing: "Now Showing",
           myTickets: "My Tickets",
           guestMode: "Guest Mode",
@@ -1264,7 +1227,7 @@
           logOut: "Log out",
           register: "Register",
           mostWanted: "★ Most Wanted • Baku Cinemas",
-          heroFallback: "Reserve your exact seat across Baku venues—Park Cinema branches, Nizami Cinema, and Cinema Landmark—with verified hall pricing and instant QR entry.",
+          heroFallback: "Reserve your exact seat across Baku venues—Park Cinema & CinemaPlus branches—with verified hall pricing and instant QR entry.",
           languagesLabel: "Languages",
           platformsLabel: "Formats",
           nextSlot: "Next",
@@ -1396,10 +1359,10 @@
           greenHint: "Green options currently have scheduled movies. Gray venues have no movies planned right now.",
           priceUnavailable: "Price unavailable",
           priceUnavailableSource: "Price unavailable from source",
-          footerCred: "Lumen Cinema Baku — Baku cinema venues (Park Cinema branches, Nizami Cinema & Cinema Landmark), verified hall pricing, screening formats & languages, live TMDB metadata & trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB."
+          footerCred: "Lumen Cinema Baku — Baku cinema venues (Park Cinema & CinemaPlus branches), verified hall pricing, screening formats & languages, live TMDB metadata & trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB."
         },
         az: {
-          logoSub: "Bakı Kinoteatrları • Park Cinema, Nizami və Landmark",
+          logoSub: "Bakı Kinoteatrları • Park Cinema və CinemaPlus",
           nowShowing: "İndi Ekranda",
           myTickets: "Biletlərim",
           guestMode: "Qonaq Rejimi",
@@ -1411,7 +1374,7 @@
           logOut: "Çıxış",
           register: "Qeydiyyat",
           mostWanted: "★ Ən Çox Gözlənilən • Bakı Kinoteatrları",
-          heroFallback: "Park Cinema filialları, Nizami Kino Mərkəzi və Cinema Landmark zallarında yerinizi seçin, format və qiymətlərlə ani QR bilet əldə edin.",
+          heroFallback: "Park Cinema və CinemaPlus zallarında yerinizi seçin, format və qiymətlərlə ani QR bilet əldə edin.",
           languagesLabel: "Dillər",
           platformsLabel: "Formatlar",
           nextSlot: "Növbəti",
@@ -1543,10 +1506,10 @@
           greenHint: "Yaşıl rəngli məkanlarda hazırda planlaşdırılmış filmlər var. Digər məkanlarda hələ seans yoxdur.",
           priceUnavailable: "Qiymət yoxdur",
           priceUnavailableSource: "Qiymət mənbədən əldə olunmur",
-          footerCred: "Lumen Cinema Bakı — Bakı kinoteatrları (Park Cinema filialları, Nizami və Landmark), zal üzrə qiymətlər, nümayiş formatları və dillər, canlı TMDB məlumatları, Qonaq Rejimi, EN/AZ/RU interfeys və Supabase bilet sistemi."
+          footerCred: "Lumen Cinema Bakı — Bakı kinoteatrları (Park Cinema və CinemaPlus filialları), zal üzrə qiymətlər, nümayiş formatları və dillər, canlı TMDB məlumatları, Qonaq Rejimi, EN/AZ/RU interfeys və Supabase bilet sistemi."
         },
         ru: {
-          logoSub: "Кинотеатры Баку • Park Cinema, Nizami и Landmark",
+          logoSub: "Кинотеатры Баку • Park Cinema и CinemaPlus",
           nowShowing: "В прокате",
           myTickets: "Мои билеты",
           guestMode: "Гостевой режим",
@@ -1558,7 +1521,7 @@
           logOut: "Выйти",
           register: "Регистрация",
           mostWanted: "★ Самое ожидаемое • Кинотеатры Баку",
-          heroFallback: "Бронируйте места в кинотеатрах Баку — филиалах Park Cinema, Nizami Cinema и Cinema Landmark — с учётом формата зала и тарифов.",
+          heroFallback: "Бронируйте места в кинотеатрах Баку — филиалах Park Cinema и CinemaPlus — с учётом формата зала и тарифов.",
           languagesLabel: "Языки",
           platformsLabel: "Форматы",
           nextSlot: "Далее",
@@ -1690,7 +1653,7 @@
           greenHint: "Зелёным отмечены кинотеатры, где сейчас запланированы фильмы. На остальных площадках сеансов пока нет.",
           priceUnavailable: "Цена недоступна",
           priceUnavailableSource: "Цена недоступна из источника",
-          footerCred: "Lumen Cinema Баку — Кинотеатры Баку (филиалы Park Cinema, Nizami и Landmark), тарифы по залам, форматы показа и языки, данные и трейлеры TMDB, Гостевой режим, интерфейс EN/AZ/RU и бронирование билетов в Supabase."
+          footerCred: "Lumen Cinema Баку — Кинотеатры Баку (филиалы Park Cinema и CinemaPlus), тарифы по залам, форматы показа и языки, данные и трейлеры TMDB, Гостевой режим, интерфейс EN/AZ/RU и бронирование билетов в Supabase."
         }
       };
 
@@ -1750,7 +1713,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
 
       var initialSession = load("lc_sb", null);
-      var cachedLive = load("lc_cinema_live_v9", null);
+      var cachedLive = load("lc_cinema_live_v11", null);
 
       var state = {
         lang: initialLang,
@@ -2240,14 +2203,15 @@
       function normalizeFilm(raw, idx) {
         var title = String(raw.title || raw.t || "Untitled").trim();
         var pal = PALETTES[idx % PALETTES.length];
-        var slots = (raw.slots || []).map(function (sl) {
+        var slots = (raw.slots || []).reduce(function (acc, sl) {
           var branch = canonicalBranchName(sl.branch || "");
-          var cinema = sl.cinema || getCinemaForBranch(branch);
+          var cinema = getCinemaForBranch(branch);
+          if (!cinema) return acc;
           var plat = normalizePlatform(sl.format, sl.hall);
           var hall = sanitizeHallForBranch(branch, sl.hall, sl.format);
           var time = sl.time || "";
           var computedPrice = calculateTierPrice(hall, plat, time, sl.price);
-          return {
+          acc.push({
             time: time,
             date: sl.date || dayInfo(0).key,
             hall: hall,
@@ -2256,8 +2220,9 @@
             format: plat !== "Not listed" ? plat : (sl.format || "Not listed"),
             lang: sl.lang || "Not listed",
             price: computedPrice
-          };
-        });
+          });
+          return acc;
+        }, []);
 
         var minPrice = slots.reduce(function (min, x) {
           return typeof x.price === "number" && x.price > 0 ? Math.min(min, x.price) : min;
@@ -2445,7 +2410,8 @@
                 var dateMatch = String(obj.date || obj.calendarDate || obj.dateOfDay || "").match(/(\d{4}-\d{2}-\d{2})/);
                 var slotDate = dateMatch ? dateMatch[1] : dayInfo(0).key;
                 var brName = canonicalBranchName(defaultBranch || obj.cinemaTitle || obj.branch || obj.cinema || "");
-                var cinemaName = defaultCinema || getCinemaForBranch(brName);
+                var cinemaName = getCinemaForBranch(brName);
+                if (!cinemaName) { idx = end + 1; continue; }
                 var rawFmt = obj.type || obj.format || "";
                 var rawHall = obj.hallTitle || obj.hallName || obj.hall || obj.hallType || "";
                 var detFmt = detectFormatFromText(rawFmt, rawHall + " " + (obj.hallType || ""));
@@ -2553,7 +2519,8 @@
           var priceMatch = txt.match(/\b(\d{1,2})\s*(AZN|₼)\b/i);
           var imgEl = row.querySelector("img");
           var branchName = canonicalBranchName(defaultBranch || "");
-          var cinemaName = defaultCinema || getCinemaForBranch(branchName);
+          var cinemaName = getCinemaForBranch(branchName);
+          if (!cinemaName) return;
           var detectedFmt = detectFormatFromText((fmtMatch ? fmtMatch[0] : "") + " " + txt, hallMatch ? hallMatch[0] : "");
           var plat = detectedFmt !== "Not listed" ? normalizePlatform(detectedFmt, hallMatch ? hallMatch[0] : "") : (fmtMatch ? normalizePlatform(fmtMatch[0], hallMatch ? hallMatch[0] : "") : "Not listed");
           var hallName = hallMatch ? sanitizeHallForBranch(branchName, hallMatch[0], plat) : "Hall not listed";
@@ -2600,7 +2567,8 @@
                       if (!tm) return;
                       var tStr = tm[0];
                       var brName = canonicalBranchName(defaultBranch || s.branch || s.cinemaName || s.cinema || "");
-                      var cinemaName = defaultCinema || getCinemaForBranch(brName);
+                      var cinemaName = getCinemaForBranch(brName);
+                      if (!cinemaName) return;
                       var rawFormat = s.type || s.format || "";
                       var rawHall = s.hallTitle || s.hallName || s.hall || s.hallType || "";
                       var detectedJsonFmt = detectFormatFromText(rawFormat, rawHall + " " + (s.hallType || ""));
@@ -2691,7 +2659,8 @@
 
           var cinemaLink = item.querySelector(".showtimesCinema_name a, .showtimesCinema_info a, a[href*='/baku/cinema/']");
           var branch = canonicalBranchName(cleanText(cinemaLink) || defaultBranch || "");
-          var cinema = defaultCinema || getCinemaForBranch(branch);
+          var cinema = getCinemaForBranch(branch);
+          if (!cinema) return;
           var formatEl = item.querySelector(".showtimes_formatGroup, .showtimes_format");
           var formatText = cleanText(formatEl) || "Not listed";
           var sessionEls = item.querySelectorAll(".showtimes_session");
@@ -2880,7 +2849,7 @@
                 parkMovies = mergeMovieLists([parkMovies, cachedNonParkFilms]);
               }
             }
-            save("lc_cinema_live_v9", { fetchedAt: Date.now(), films: parkMovies });
+            save("lc_cinema_live_v11", { fetchedAt: Date.now(), films: parkMovies });
             state.films = parkMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2897,7 +2866,7 @@
         }).catch(function () {
           return fetchLiveNowPlayingFromTmdb().then(function (tmdbMovies) {
             if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB now playing movies");
-            save("lc_cinema_live_v9", { fetchedAt: Date.now(), films: tmdbMovies });
+            save("lc_cinema_live_v11", { fetchedAt: Date.now(), films: tmdbMovies });
             state.films = tmdbMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -4082,7 +4051,6 @@
 
       function isOwnLanguageTitle(str) {
         if (!str) return false;
-        // Reject Cyrillic (Russian localized titles) when keeping film's own original/EN/AZ/TR title
         if (/[\u0400-\u04FF]/.test(str)) return false;
         return true;
       }
@@ -4264,7 +4232,6 @@
         }
         return tryVariant(0).then(function (omdbRes) {
           if (omdbRes && omdbRes.poster) return omdbRes;
-          // Secondary fallback: iTunes Movie Search API (no API key, supports CORS)
           return fetch("https://itunes.apple.com/search?media=movie&limit=5&term=" + encodeURIComponent(title))
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (itData) {
@@ -4285,7 +4252,6 @@
             .catch(function () { return omdbRes; });
         }).then(function (resSoFar) {
           if (resSoFar && resSoFar.poster) return resSoFar;
-          // Tertiary fallback: English Wikipedia page summary thumbnail
           var wikiSlug = encodeURIComponent(String(title || "").trim().replace(/\s+/g, "_"));
           return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + wikiSlug)
             .then(function (r) { return r.ok ? r.json() : null; })

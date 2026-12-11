@@ -17,13 +17,22 @@ function cleanText(value) {
     .trim();
 }
 
+const ALLOWED_BAKU_CINEMAPLUS = new Set([
+  "cinemaplus 28 mall",
+  "cinemaplus aygun mall",
+  "cinemaplus azerbaijan cinema",
+  "cinemaplus ganjlik mall",
+  "cinemaplus bakixanov mall",
+  "cinemaplus bakıxanov mall",
+  "bakixanov mall",
+  "bakıxanov mall"
+]);
+
 function classifyCinema(name) {
-  const n = String(name || "").toLowerCase();
+  const n = String(name || "").toLowerCase().trim();
   if (n.indexOf("park cinema") === 0) return "Park Cinema";
-  if (n.indexOf("cinemaplus") === 0 || n === "bakixanov mall") return "CinemaPlus";
-  if (n === "nizami" || n.indexOf("nizami cinema") === 0) return "Nizami Cinema";
-  if (n.indexOf("landmark") > -1) return "Cinema Landmark";
-  return "CinemaPlus";
+  if (ALLOWED_BAKU_CINEMAPLUS.has(n)) return "CinemaPlus";
+  return "";
 }
 
 function extractPriceFromText(text, formatOrHall) {
@@ -112,9 +121,10 @@ async function runParkScraper() {
       seen.add(normalizedUrl);
 
       const cinema = classifyCinema(name);
-      let branch = cinema === "Park Cinema"
+      if (!cinema) continue;
+      const branch = cinema === "Park Cinema"
         ? name.replace(/^Park Cinema\s+/i, "")
-        : (cinema === "CinemaPlus" && name === "Bakıxanov Mall" ? "CinemaPlus Bakıxanov Mall" : name);
+        : (cinema === "CinemaPlus" && /^bak[ıi]xanov mall$/i.test(name) ? "CinemaPlus Bakıxanov Mall" : name);
       discovered.push({ cinema, branch, source: "kinoafisha", url: normalizedUrl });
     }
   }

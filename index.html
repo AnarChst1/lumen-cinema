@@ -1049,7 +1049,7 @@
           noShowingsDay: "No showings on this day. Pick another date.",
           selectSeatsIn: "Select Seats in",
           selectShowtimeFirst: "Select a showtime first",
-          hallNotListedBlocked: "Hall not listed — booking unavailable",
+          hallNotListedBlocked: "Select a valid hall and showtime to continue",
           today: "Today",
           tomorrow: "Tomorrow",
           backToShowtimes: "← Back to showtimes",
@@ -1151,8 +1151,8 @@
           editPfpTooltip: "Change profile picture",
           venueCount: "venues",
           greenHint: "Green options currently have scheduled movies. Gray venues have no movies planned right now.",
-          priceUnavailable: "Price unavailable",
-          priceUnavailableSource: "Price unavailable from source",
+          priceUnavailable: "Price on request",
+          priceUnavailableSource: "Price not listed for this session",
           footerCred: "Lumen Cinema Baku — Baku cinema venues (Park Cinema & CinemaPlus branches), verified hall pricing, screening formats & languages, live TMDB metadata & trailers, Guest Mode, EN/AZ/RU interface, and Supabase ticket bookings. This product uses the TMDB API but is not endorsed or certified by TMDB."
         },
         az: {
@@ -1197,7 +1197,7 @@
           noShowingsDay: "Bu gün üçün seans yoxdur. Başqa gün seçin.",
           selectSeatsIn: "Yer seç:",
           selectShowtimeFirst: "Əvvəl seans seçin",
-          hallNotListedBlocked: "Zal göstərilməyib — bilet satışı mümkün deyil",
+          hallNotListedBlocked: "Davam etmək üçün zal və seans seçin",
           today: "Bu gün",
           tomorrow: "Sabah",
           backToShowtimes: "← Seanslara qayıt",
@@ -1299,8 +1299,8 @@
           editPfpTooltip: "Profil şəklini dəyiş",
           venueCount: "məkan",
           greenHint: "Yaşıl rəngli məkanlarda hazırda planlaşdırılmış filmlər var. Digər məkanlarda hələ seans yoxdur.",
-          priceUnavailable: "Qiymət yoxdur",
-          priceUnavailableSource: "Qiymət mənbədən əldə olunmur",
+          priceUnavailable: "Qiymət kassada",
+          priceUnavailableSource: "Bu seans üçün qiymət göstərilməyib",
           footerCred: "Lumen Cinema Bakı — Bakı kinoteatrları (Park Cinema və CinemaPlus filialları), zal üzrə qiymətlər, nümayiş formatları və dillər, canlı TMDB məlumatları, Qonaq Rejimi, EN/AZ/RU interfeys və Supabase bilet sistemi."
         },
         ru: {
@@ -1345,7 +1345,7 @@
           noShowingsDay: "На этот день сеансов нет. Выберите другую дату.",
           selectSeatsIn: "Выбрать места в",
           selectShowtimeFirst: "Сначала выберите сеанс",
-          hallNotListedBlocked: "Зал не указан — покупка недоступна",
+          hallNotListedBlocked: "Выберите зал и сеанс, чтобы продолжить",
           today: "Сегодня",
           tomorrow: "Завтра",
           backToShowtimes: "← Назад к сеансам",
@@ -1447,8 +1447,8 @@
           editPfpTooltip: "Изменить фото профиля",
           venueCount: "площадок",
           greenHint: "Зелёным отмечены кинотеатры, где сейчас запланированы фильмы. На остальных площадках сеансов пока нет.",
-          priceUnavailable: "Цена недоступна",
-          priceUnavailableSource: "Цена недоступна из источника",
+          priceUnavailable: "Цена в кассе",
+          priceUnavailableSource: "Цена для этого сеанса не указана",
           footerCred: "Lumen Cinema Баку — Кинотеатры Баку (филиалы Park Cinema и CinemaPlus), тарифы по залам, форматы показа и языки, данные и трейлеры TMDB, Гостевой режим, интерфейс EN/AZ/RU и бронирование билетов в Supabase."
         }
       };
@@ -1866,15 +1866,40 @@
         });
       }
 
+      var AZ_MONTHS_SHORT = ["Yan", "Fev", "Mar", "Apr", "May", "İyun", "İyul", "Avq", "Sen", "Okt", "Noy", "Dek"];
+      var EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var RU_MONTHS_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+      var AZ_WEEKDAYS_SHORT = ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."];
+      var EN_WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var RU_WEEKDAYS_SHORT = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+
+      function formatShortDate(dateObj, lang) {
+        var dayNum = dateObj.getDate();
+        var mIdx = dateObj.getMonth();
+        if (lang === "az") {
+          return (AZ_MONTHS_SHORT[mIdx] || "") + " " + dayNum;
+        }
+        if (lang === "ru") {
+          return dayNum + " " + (RU_MONTHS_SHORT[mIdx] || "");
+        }
+        return (EN_MONTHS_SHORT[mIdx] || "") + " " + dayNum;
+      }
+
+      function formatShortWeekday(dateObj, lang) {
+        var wIdx = dateObj.getDay();
+        if (lang === "az") return AZ_WEEKDAYS_SHORT[wIdx] || dateObj.toLocaleDateString("az-AZ", { weekday: "short" });
+        if (lang === "ru") return RU_WEEKDAYS_SHORT[wIdx] || dateObj.toLocaleDateString("ru-RU", { weekday: "short" });
+        return EN_WEEKDAYS_SHORT[wIdx] || dateObj.toLocaleDateString("en-GB", { weekday: "short" });
+      }
+
       function dayInfo(offset) {
         var d = new Date();
         d.setDate(d.getDate() + offset);
-        var locale = state.lang === "az" ? "az-AZ" : state.lang === "ru" ? "ru-RU" : "en-GB";
-        var lab = offset === 0 ? t("today") : offset === 1 ? t("tomorrow") : d.toLocaleDateString(locale, { weekday: "short" });
+        var lab = offset === 0 ? t("today") : offset === 1 ? t("tomorrow") : formatShortWeekday(d, state.lang);
         return {
           key: d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2),
           lab: lab,
-          sub: d.toLocaleDateString(locale, { day: "numeric", month: "short" })
+          sub: formatShortDate(d, state.lang)
         };
       }
 
@@ -2774,7 +2799,7 @@
               '<h2 style="margin-top:24px">' + esc(t("stepDate")) + '</h2>' +
               '<div class="chips" role="group" aria-label="' + esc(t("stepDate")) + '">' +
                 [0, 1, 2, 3, 4].map(function (i) {
-                  var d = dayInfo(i);
+                  var d = dayInfo(i); if (/^M\d+\s+\d+$/i.test(d.sub)) { var dtObj = new Date(); dtObj.setDate(dtObj.getDate() + i); d.sub = formatShortDate(dtObj, state.lang); }
                   return '<button class="chip" data-day="' + i + '" aria-pressed="' + (state.day === i) + '">' + esc(d.lab) + '<small>' + esc(d.sub) + '</small></button>';
                 }).join("") +
               '</div>' +
@@ -3464,7 +3489,7 @@
       document.documentElement.lang = state.lang;
       var hashPromise = consumeAuthHash();
       if (hashPromise) {
-        hashPromise.catch(function () { state.view = "login"; state.message = "Link"; }).then(render);
+        hashPromise.catch(function () { state.view = "login"; state.message = "Sign-in link is invalid or expired. Please log in again."; }).then(render);
       } else {
         render();
       }

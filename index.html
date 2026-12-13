@@ -15,7 +15,7 @@
       --card-hover: #272420;
       --text: #faf7f2;
       --text-secondary: #dfd9cf;
-      --muted: #b7b0a6;
+      --muted: #cec7bc;
       --border: rgba(250, 247, 242, 0.14);
       --border-subtle: #322e29;
       --accent: #e5a644;
@@ -149,12 +149,12 @@
     .logo-sub {
       display: block;
       font-family: var(--font-sans);
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 1px;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
     .nav-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -468,7 +468,7 @@
       color: var(--accent-ink); border-color: transparent;
       box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
     }
-    .chip small { display: block; font-size: 0.78rem; opacity: 0.92; font-weight: 500; margin-top: 2px; }
+    .chip small { display: block; font-size: 0.84rem; opacity: 0.98; font-weight: 600; margin-top: 3px; line-height: 1.35; }
     .chip.unlisted-slot { opacity: 0.72; border-style: dashed; }
     .cinema-hierarchy { display: flex; flex-direction: column; gap: 12px; }
     .cinema-filter-group { display: grid; grid-template-columns: minmax(160px, 220px) 1fr; gap: 12px; align-items: start; }
@@ -541,28 +541,28 @@
       transition: color 0.25s ease;
     }
     .fc:hover b { color: var(--accent-2); }
-    .fc small { display: block; color: var(--muted); font-size: 0.89rem; line-height: 1.45; margin-top: 5px; }
+    .fc small { display: block; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.48; margin-top: 5px; }
     .lang-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
     .lang-tag {
-      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(245, 158, 11, 0.13);
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em;
+      padding: 4px 9px; border-radius: 6px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.34);
       color: var(--accent-2);
     }
     .plat-tag {
-      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(46, 42, 38, 0.78);
-      border: 1px solid rgba(250, 247, 242, 0.18);
-      color: var(--text-secondary);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+      padding: 4px 9px; border-radius: 6px;
+      background: rgba(46, 42, 38, 0.85);
+      border: 1px solid rgba(250, 247, 242, 0.2);
+      color: var(--text);
     }
     .card-slots {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 11px; padding-top: 11px;
+      display: flex; gap: 7px; flex-wrap: wrap; margin-top: 11px; padding-top: 11px;
       border-top: 1px solid var(--border);
     }
     .slot-pill {
-      font-size: 0.79rem; font-weight: 600; padding: 4px 9px; border-radius: 7px;
+      font-size: 0.84rem; font-weight: 600; padding: 5px 10px; border-radius: 7px;
       background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
       transition: border-color 0.28s ease, transform 0.28s var(--ease-spring);
     }
@@ -719,6 +719,64 @@
       .qr { margin: auto; }
       .seat { width: 26px; height: 26px; }
       .sr { gap: 4px; }
+    }
+
+    .showtime-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+      margin: 12px 0 18px;
+      align-items: start;
+    }
+    .showtime-col {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .showtime-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--accent-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .showtime-col-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(250, 247, 242, 0.07);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .showtime-col-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .showtime-card-btn {
+      width: 100%;
+      text-align: left;
+      margin: 0 !important;
+      min-height: 48px;
+    }
+    .showtime-addr {
+      padding-left: 4px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+    @media (max-width: 768px) {
+      .showtime-columns { grid-template-columns: 1fr; gap: 12px; }
+      .lang-tag, .plat-tag { font-size: 0.78rem; padding: 3px 8px; }
+      .slot-pill { font-size: 0.82rem; }
+      .cred { font-size: 0.86rem; }
     }
 
     @media (max-width: 768px) {
@@ -3107,24 +3165,52 @@
                   '</div>'
                 ) : '') +
               '</div>' +
-              '<div class="chips" role="group" aria-label="' + esc(t("stepHallTime")) + '">' +
+              '<div role="group" aria-label="' + esc(t("stepHallTime")) + '">' +
                 (!hasActiveFilmFilter
-                  ? '<p class="mut" style="padding:10px 2px;font-size:0.95rem">' + esc(t("filmFilterPrompt")) + '</p>'
+                  ? '<p class="mut" style="padding:10px 2px;font-size:0.96rem">' + esc(t("filmFilterPrompt")) + '</p>'
                   : (daySlots.length
-                    ? daySlots.map(function (slotItem, idx) {
-                        var selected = state.slot && state.slot.time === slotItem.time && state.slot.hall === slotItem.hall && state.slot.branch === slotItem.branch && state.slot.cinema === slotItem.cinema;
-                        var slotLang = normalizeLangLabel(slotItem.lang);
-                        var plat = normalizePlatform(slotItem.format, slotItem.hall);
-                        var bookable = isSlotBookable(slotItem);
-                        return '<div style="display:flex;flex-direction:column;gap:4px">' +
-                          '<button class="chip' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
-                            esc(slotItem.time) + ' • ' + esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
-                            '<small>' + esc(localizeHallName(slotItem.hall)) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
-                          '</button>' +
-                          '<div style="padding-left:4px;font-size:0.8rem">' + renderBranchAddressLink(slotItem.branch, false) + '</div>' +
-                        '</div>';
-                      }).join("")
-                    : '<p class="mut" style="font-size:0.95rem">' + esc(t("noShowingsDay")) + '</p>')) +
+                    ? (function () {
+                        var sortedSlots = daySlots.slice().sort(function (a, b) {
+                          var tA = String(a.time || "99:99");
+                          var tB = String(b.time || "99:99");
+                          if (tA !== tB) return tA < tB ? -1 : 1;
+                          var cA = String(a.cinema || getCinemaForBranch(a.branch) || "");
+                          var cB = String(b.cinema || getCinemaForBranch(b.branch) || "");
+                          if (cA !== cB) return cA < cB ? -1 : 1;
+                          return String(a.branch || "").localeCompare(String(b.branch || ""));
+                        });
+                        var timeGroups = [];
+                        var groupMap = {};
+                        sortedSlots.forEach(function (slotItem, idx) {
+                          var tKey = slotItem.time || t("notListed");
+                          if (!groupMap[tKey]) {
+                            groupMap[tKey] = { timeLabel: tKey, items: [] };
+                            timeGroups.push(groupMap[tKey]);
+                          }
+                          groupMap[tKey].items.push({ slot: slotItem, idx: idx });
+                        });
+                        return '<div class="showtime-columns">' + timeGroups.map(function (tg) {
+                          return '<div class="showtime-col">' +
+                            '<div class="showtime-col-head"><span>' + esc(tg.timeLabel) + '</span><span class="showtime-col-count">' + tg.items.length + '</span></div>' +
+                            '<div class="showtime-col-list">' + tg.items.map(function (entry) {
+                              var slotItem = entry.slot;
+                              var idx = entry.idx;
+                              var selected = state.slot && state.slot.time === slotItem.time && state.slot.hall === slotItem.hall && state.slot.branch === slotItem.branch && state.slot.cinema === slotItem.cinema;
+                              var slotLang = normalizeLangLabel(slotItem.lang);
+                              var plat = normalizePlatform(slotItem.format, slotItem.hall);
+                              var bookable = isSlotBookable(slotItem);
+                              return '<div style="display:flex;flex-direction:column;gap:4px">' +
+                                '<button class="chip showtime-card-btn' + (bookable ? "" : " unlisted-slot") + '" data-slot="' + idx + '" aria-pressed="' + (!!selected) + '">' +
+                                  esc(slotItem.cinema || getCinemaForBranch(slotItem.branch)) + ' / ' + esc(getBranchLabel(slotItem.branch)) +
+                                  '<small>' + esc(localizeHallName(slotItem.hall)) + ' (' + esc(plat) + ' • ' + esc(slotLang) + ') • ' + (slotItem.price ? slotItem.price + ' AZN' : esc(t("priceUnavailable"))) + '</small>' +
+                                '</button>' +
+                                '<div class="showtime-addr">' + renderBranchAddressLink(slotItem.branch, false) + '</div>' +
+                              '</div>';
+                            }).join("") + '</div>' +
+                          '</div>';
+                        }).join("");
+                      })()
+                    : '<p class="mut" style="font-size:0.96rem">' + esc(t("noShowingsDay")) + '</p>')) +
               '</div>' +
               '<button class="btn" id="proceedSeatsBtn" ' + (canBookSlot ? "" : "disabled") + '>' + esc(proceedLabel) + '</button>' +
             '</div>' +
@@ -3547,7 +3633,20 @@
           state.slot = null; state.seats = []; render();
         }
         else if (ds.day !== undefined) { state.day = +ds.day; state.slot = null; state.seats = []; render(); }
-        else if (ds.slot !== undefined) { state.slot = getFilmDaySlotsFiltered(state.film, state.day)[+ds.slot]; state.seats = []; render(); }
+        else if (ds.slot !== undefined) {
+          var orderedSlots = getFilmDaySlotsFiltered(state.film, state.day).slice().sort(function (a, b) {
+            var tA = String(a.time || "99:99");
+            var tB = String(b.time || "99:99");
+            if (tA !== tB) return tA < tB ? -1 : 1;
+            var cA = String(a.cinema || getCinemaForBranch(a.branch) || "");
+            var cB = String(b.cinema || getCinemaForBranch(b.branch) || "");
+            if (cA !== cB) return cA < cB ? -1 : 1;
+            return String(a.branch || "").localeCompare(String(b.branch || ""));
+          });
+          state.slot = orderedSlots[+ds.slot];
+          state.seats = [];
+          render();
+        }
         else if (ds.seat) {
           var idx = state.seats.indexOf(ds.seat);
           if (idx > -1) state.seats.splice(idx, 1); else if (state.seats.length < 8) state.seats.push(ds.seat);

@@ -1602,6 +1602,62 @@
         profileModal: false
       };
 
+      function isOwnLanguageTitle(str) {
+        if (!str) return false;
+        if (/[\u0400-\u04FF]/.test(str)) return false;
+        return true;
+      }
+
+      function normalizeTitle(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+      var KNOWN_ORIGINAL_TITLES = {
+        "lovejustacoincidence3": "Aşk Tesadüfleri Sever 3",
+        "lovejustacoincidence": "Aşk Tesadüfleri Sever",
+        "imrozdabahar": "İmroz'da Bahar",
+        "aspringinimroz": "İmroz'da Bahar",
+        "thefurthermisadventuresofcliffbooth": "The Further Mis-Adventures of Cliff Booth"
+      };
+
+      function getFilmDisplayTitle(film) {
+        if (!film) return "";
+        var normT = normalizeTitle(film.t);
+        if (KNOWN_ORIGINAL_TITLES[normT]) return KNOWN_ORIGINAL_TITLES[normT];
+        var normOrig = normalizeTitle(film.origTitle);
+        if (KNOWN_ORIGINAL_TITLES[normOrig]) return KNOWN_ORIGINAL_TITLES[normOrig];
+        if (film.t && String(film.t).trim()) return String(film.t).trim();
+        if (film.origTitle && String(film.origTitle).trim()) return String(film.origTitle).trim();
+        return String(film.title_en || film.altTitle || "").trim();
+      }
+
+      function filmCacheKey(film) { return normalizeTitle(film && film.t) + "_" + String((film && film.y) || ""); }
+
+      var posterCache = load("lc_posters10", {});
+
+      function applyPosterCacheToFilms() {
+        state.films.forEach(function (f) {
+          var cached = posterCache[filmCacheKey(f)] || posterCache[f.t];
+          if (cached) {
+            if (cached.img) f.img = cached.img; else if (f.parkPoster) f.img = f.parkPoster;
+            if (cached.origTitle) f.origTitle = cached.origTitle;
+            if (cached.title_en) f.title_en = cached.title_en;
+            if (cached.title_az) f.title_az = cached.title_az;
+            if (cached.title_tr) f.title_tr = cached.title_tr;
+            if (cached.title_ru) f.title_ru = cached.title_ru;
+            if (cached.d) f.d = cached.d;
+            if (cached.d_az) f.d_az = cached.d_az;
+            if (cached.d_ru) f.d_ru = cached.d_ru;
+            if (cached.g && cached.g.length) f.g = cached.g;
+            if (cached.len) f.len = cached.len;
+            if (cached.trailerKey) f.trailerKey = cached.trailerKey;
+            if (cached.popularity) f.popularity = cached.popularity;
+            if (cached.voteCount) f.voteCount = cached.voteCount;
+            if (cached.voteAverage) f.voteAverage = cached.voteAverage;
+          } else if (f.parkPoster && !f.img) {
+            f.img = f.parkPoster;
+          }
+        });
+      }
+
       function t(key) {
         var dict = I18N[state.lang] || I18N.en;
         return dict[key] !== undefined ? dict[key] : I18N.en[key] || key;
@@ -2766,6 +2822,8 @@
         var platforms = ["All"].concat(PLATFORMS.slice());
         var genres = ["All"];
         state.films.forEach(function (f) {
+          f.slots = Array.isArray(f.slots) ? f.slots : [];
+          f.g = Array.isArray(f.g) ? f.g : ["Now Showing"];
           f.slots.forEach(function (s) {
             var canonB = canonicalBranchName(s.branch);
             if (branches.indexOf(canonB) < 0 && BAKU_CINEMAS.indexOf(canonB) > -1) branches.push(canonB);
@@ -2931,6 +2989,13 @@
 
       function viewFilm() {
         var f = state.film;
+        if (!f) {
+          f = state.films && state.films[0];
+          state.film = f || null;
+        }
+        if (!f) return viewHome();
+        f.g = Array.isArray(f.g) ? f.g : ["Now Showing"];
+        f.slots = Array.isArray(f.slots) ? f.slots : [];
         var allDaySlots = buildDaySchedule(state.day)[f.id] || [];
         var daySlots = getFilmDaySlotsFiltered(f, state.day);
         var langs = getFilmLanguages(f), plats = getFilmPlatforms(f), synopsis = getFilmSynopsis(f);
@@ -3333,7 +3398,12 @@
           home: viewHome, film: viewFilm, seats: viewSeats, pay: viewPay, done: viewDone,
           tickets: viewTickets, login: viewLogin, register: viewRegister, forgot: viewForgot, reset: viewReset
         };
-        appEl.innerHTML = views[state.view]();
+        var viewFn = views[state.view] || viewHome;
+        try {
+          appEl.innerHTML = viewFn();
+        } catch (renderErr) {
+          appEl.innerHTML = '<div class="box"><p>' + esc(t("loadError")) + '</p><p class="mut" style="margin-top:6px;font-size:0.86rem">' + esc(renderErr && renderErr.message ? renderErr.message : String(renderErr)) + '</p><button class="btn" style="margin-top:14px" id="refreshScheduleBtn">' + esc(t("retrySync")) + '</button></div>';
+        }
         document.getElementById("n-home").setAttribute("aria-current", state.view === "tickets" ? "false" : "page");
         document.getElementById("n-tickets").setAttribute("aria-current", state.view === "tickets" ? "page" : "false");
         document.getElementById("acct").innerHTML = state.user
@@ -3432,7 +3502,9 @@
         else if (ds.trailer) { openTrailer(ds.trailer); }
         else if (ds.act === "guest") { enterGuestMode(); }
         else if (ds.film) {
-          state.film = state.films.filter(function (f) { return String(f.id) === String(ds.film); })[0];
+          var pickedFilm = state.films.filter(function (f) { return String(f.id) === String(ds.film); })[0];
+          if (!pickedFilm) return;
+          state.film = pickedFilm;
           state.highlightFilmId = ds.film; state.day = 0; state.slot = null; state.seats = [];
           state.filmCinema = state.cinema;
           state.filmBranch = state.branch;
@@ -3550,61 +3622,6 @@
       });
 
       var OMDB_KEY = "194edec";
-      var posterCache = load("lc_posters10", {});
-
-      function isOwnLanguageTitle(str) {
-        if (!str) return false;
-        if (/[\u0400-\u04FF]/.test(str)) return false;
-        return true;
-      }
-
-      var KNOWN_ORIGINAL_TITLES = {
-        "lovejustacoincidence3": "Aşk Tesadüfleri Sever 3",
-        "lovejustacoincidence": "Aşk Tesadüfleri Sever",
-        "imrozdabahar": "İmroz'da Bahar",
-        "aspringinimroz": "İmroz'da Bahar",
-        "thefurthermisadventuresofcliffbooth": "The Further Mis-Adventures of Cliff Booth"
-      };
-
-      function getFilmDisplayTitle(film) {
-        if (!film) return "";
-        var normT = normalizeTitle(film.t);
-        if (KNOWN_ORIGINAL_TITLES[normT]) return KNOWN_ORIGINAL_TITLES[normT];
-        var normOrig = normalizeTitle(film.origTitle);
-        if (KNOWN_ORIGINAL_TITLES[normOrig]) return KNOWN_ORIGINAL_TITLES[normOrig];
-        if (film.t && String(film.t).trim()) return String(film.t).trim();
-        if (film.origTitle && String(film.origTitle).trim()) return String(film.origTitle).trim();
-        return String(film.title_en || film.altTitle || "").trim();
-      }
-
-      function filmCacheKey(film) { return normalizeTitle(film && film.t) + "_" + String((film && film.y) || ""); }
-
-      function applyPosterCacheToFilms() {
-        state.films.forEach(function (f) {
-          var cached = posterCache[filmCacheKey(f)] || posterCache[f.t];
-          if (cached) {
-            if (cached.img) f.img = cached.img; else if (f.parkPoster) f.img = f.parkPoster;
-            if (cached.origTitle) f.origTitle = cached.origTitle;
-            if (cached.title_en) f.title_en = cached.title_en;
-            if (cached.title_az) f.title_az = cached.title_az;
-            if (cached.title_tr) f.title_tr = cached.title_tr;
-            if (cached.title_ru) f.title_ru = cached.title_ru;
-            if (cached.d) f.d = cached.d;
-            if (cached.d_az) f.d_az = cached.d_az;
-            if (cached.d_ru) f.d_ru = cached.d_ru;
-            if (cached.g && cached.g.length) f.g = cached.g;
-            if (cached.len) f.len = cached.len;
-            if (cached.trailerKey) f.trailerKey = cached.trailerKey;
-            if (cached.popularity) f.popularity = cached.popularity;
-            if (cached.voteCount) f.voteCount = cached.voteCount;
-            if (cached.voteAverage) f.voteAverage = cached.voteAverage;
-          } else if (f.parkPoster && !f.img) {
-            f.img = f.parkPoster;
-          }
-        });
-      }
-
-      function normalizeTitle(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 
       function isPlausibleTitleMatch(queryTitle, candidate) {
         var qNorm = normalizeTitle(queryTitle), cTitleNorm = normalizeTitle(candidate && candidate.title), cOrigNorm = normalizeTitle(candidate && candidate.original_title);

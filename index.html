@@ -1620,7 +1620,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
 
       var initialSession = load("lc_sb", null);
-      var cachedLive = load("lc_cinema_live_v13", null);
+      var cachedLive = load("lc_cinema_live_v14", null);
 
       var state = {
         lang: initialLang,
@@ -2617,7 +2617,7 @@
         }
         fetchParkFunction().then(function (parkMovies) {
           if (parkMovies && parkMovies.length) {
-            save("lc_cinema_live_v13", { fetchedAt: Date.now(), films: parkMovies });
+            save("lc_cinema_live_v14", { fetchedAt: Date.now(), films: parkMovies });
             state.films = parkMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -2634,7 +2634,7 @@
         }).catch(function () {
           return fetchLiveNowPlayingFromTmdb().then(function (tmdbMovies) {
             if (!tmdbMovies || !tmdbMovies.length) throw new Error("No TMDB");
-            save("lc_cinema_live_v13", { fetchedAt: Date.now(), films: tmdbMovies });
+            save("lc_cinema_live_v14", { fetchedAt: Date.now(), films: tmdbMovies });
             state.films = tmdbMovies.map(normalizeFilm);
             state.loadingSchedule = false;
             state.isLive = true;
@@ -3024,7 +3024,8 @@
               '</div>' +
               '<div class="card-slots">' +
                 previewSlots.map(function (sl) {
-                  return '<span class="slot-pill">' + esc(sl.time) + ' <span>' + esc(getBranchLabel(sl.branch).split(" ")[0]) + (sl.price ? ' • ' + sl.price + '₼' : '') + '</span></span>';
+                  var shortBranch = getBranchLabel(sl.branch).replace(/^28(\s+Mall)?$/i, "").trim();
+                  return '<span class="slot-pill">' + esc(sl.time) + (shortBranch || sl.price ? ' <span>' + esc(shortBranch) + (shortBranch && sl.price ? ' • ' : '') + (sl.price ? sl.price + '₼' : '') + '</span>' : '') + '</span>';
                 }).join("") +
               '</div>' +
             '</button>';

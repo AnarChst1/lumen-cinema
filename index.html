@@ -213,12 +213,12 @@
       position: relative;
       width: 100vw;
       margin-left: calc(50% - 50vw);
-      min-height: clamp(460px, 66vh, 640px);
+      min-height: clamp(380px, 50vh, 500px);
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       overflow: hidden;
       background: #121212;
-      margin-bottom: 30px;
+      margin-bottom: 26px;
     }
     .hero-bg {
       position: absolute;
@@ -246,15 +246,15 @@
       max-width: var(--shell-max);
       width: 100%;
       margin: 0 auto;
-      padding: 46px clamp(16px, 3vw, 32px) 48px;
+      padding: 36px clamp(16px, 3vw, 32px);
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      gap: 32px;
+      gap: 36px;
     }
-    .hero-copy { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .hero-copy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .hero-poster-card {
-      width: clamp(170px, 16vw, 230px);
+      width: clamp(200px, 19vw, 275px);
       aspect-ratio: 2 / 3;
       border-radius: 14px;
       overflow: hidden;
@@ -960,7 +960,9 @@
     }
 
     @media (max-width: 768px) {
+      .hero-inner { flex-direction: column; align-items: flex-start; padding: 28px 16px; gap: 18px; }
       .hero-poster-card { display: none; }
+      .hero-banner { min-height: 320px; }
       .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .underline-filters { grid-template-columns: 1fr 1fr; gap: 14px; }
       .detail-top { grid-template-columns: 1fr; }
@@ -1352,7 +1354,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
       var initialSession = load("lc_sb", null);
       var cachedLive = load("lc_cinema_live_v16", null);
-      var posterCache = load("lc_posters10", {});
+      var posterCache = load("lc_posters11", {});
       var session = initialSession;
 
       var state = {
@@ -1992,7 +1994,7 @@
         });
         if (!jobs.length) return;
         Promise.all(jobs).then(function () {
-          save("lc_posters10", posterCache);
+          save("lc_posters11", posterCache);
           if (state.view === "home" || state.view === "film") render();
         });
       }
@@ -2120,7 +2122,7 @@
         }
 
         // Collect dynamic filter options
-        var langs = ["All"], dates = ["All"];
+        var langs = ["All"], dates = [];
         state.films.forEach(function (f) {
           getFilmLangs(f).forEach(function (l) { if (langs.indexOf(l) < 0) langs.push(l); });
           (f.slots || []).forEach(function (s) { if (s.date && dates.indexOf(s.date) < 0) dates.push(s.date); });
@@ -2234,7 +2236,7 @@
               }).join("") +
             '</select></div>' +
             '<div class="uf-field"><select id="fFormat" aria-label="' + esc(t("filterFormat")) + '"><option value="All">' + esc(t("allFormats")) + '</option>' + PLATFORMS.map(function (p) { return '<option value="' + esc(p) + '"' + (state.filterFormat === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join("") + '</select></div>' +
-            '<div class="uf-field"><select id="fDate" aria-label="' + esc(t("filterDate")) + '"><option value="All"' + (state.filterDate === "All" ? ' selected' : '') + '>' + esc(t("allDates")) + '</option>' + dates.slice(1).filter(Boolean).map(function (d) { var lb = formatDateLabel(d); return '<option value="' + esc(d) + '"' + (state.filterDate === d ? ' selected' : '') + '>' + esc((lb && lb.text) || d) + '</option>'; }).join("") + '</select></div>' +
+            '<div class="uf-field"><select id="fDate" aria-label="' + esc(t("filterDate")) + '"><option value="All"' + (state.filterDate === "All" ? ' selected' : '') + '>' + esc(t("allDates")) + '</option>' + dates.filter(Boolean).map(function (d) { var lb = formatDateLabel(d); return '<option value="' + esc(d) + '"' + (state.filterDate === d ? ' selected' : '') + '>' + esc((lb && lb.text) || d) + '</option>'; }).join("") + '</select></div>' +
           '</div>' +
           contentHtml;
       }

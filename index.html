@@ -1048,15 +1048,15 @@
       var BAKU_CINEMAS = CINEMA_GROUPS.reduce(function (all, g) { return all.concat(g.branches); }, []);
 
       var BRANCH_INFO = {
-        "Park Bulvar": { address: "Neftchilar Ave 78, Park Bulvar, 4th floor, Baku", hours: "10:00 – 01:00", query: "Park Cinema Park Bulvar, Baku" },
-        "Flame Towers": { address: "Mehdi Huseyn St 1A, Flame Towers, Baku", hours: "10:00 – 01:00", query: "Park Cinema Flame Towers, Baku" },
-        "Metropark": { address: "Tabriz St 44, Metropark, 6th floor, Baku", hours: "10:00 – 01:00", query: "Park Cinema Metropark, Baku" },
-        "Deniz Mall": { address: "Neftchilar Ave, Deniz Mall, Baku", hours: "10:00 – 01:00", query: "Park Cinema Deniz Mall, Baku" },
-        "CinemaPlus 28 Mall": { address: "Azadliq Ave 15A, 28 Mall, Baku", hours: "10:00 – 01:00", query: "CinemaPlus 28 Mall, Baku" },
-        "CinemaPlus Aygun Mall": { address: "Nobel Ave 15, Aygun Mall, Baku", hours: "10:00 – 01:00", query: "CinemaPlus Aygun Mall, Baku" },
-        "CinemaPlus Azerbaijan Cinema": { address: "Uzeyir Hajibeyov St 25, Baku", hours: "10:00 – 01:00", query: "CinemaPlus Azerbaijan Cinema, Baku" },
-        "CinemaPlus Ganjlik Mall": { address: "Fatali Khan Khoyski Ave 38, Ganjlik Mall, Baku", hours: "10:00 – 01:00", query: "CinemaPlus Ganjlik Mall, Baku" },
-        "CinemaPlus Bakıxanov Mall": { address: "Mammadali Sharifli St, Bakikhanov, Baku", hours: "10:00 – 01:00", query: "CinemaPlus Bakikhanov Mall, Baku" }
+        "Park Bulvar": { address: "Neftchilar Ave 78, Park Bulvar, 4th floor, Baku", hours: "10:00 – 01:00", query: "Park Cinema Park Bulvar, Baku", chainLabel: "Park Cinema" },
+        "Flame Towers": { address: "M. Huseyn St 1A, Flame Towers Complex, Baku", hours: "10:00 – 01:00", query: "Park Cinema Flame Towers, Baku", chainLabel: "Park Cinema" },
+        "Metropark": { address: "Tebriz St 44, Metro Park Mall, 6th floor, Baku", hours: "10:00 – 01:00", query: "Park Cinema Metropark, Baku", chainLabel: "Park Cinema" },
+        "Deniz Mall": { address: "26b Mikayil Huseynov Ave, Deniz Mall, Baku", hours: "10:00 – 00:00", query: "CineMastercard Deniz Mall, Baku", chainLabel: "CineMastercard" },
+        "CinemaPlus 28 Mall": { address: "Azadliq Ave 15A, 28 Mall, Baku", hours: "10:00 – 00:00", query: "CineMastercard 28 Mall, Baku", chainLabel: "CineMastercard" },
+        "CinemaPlus Aygun Mall": { address: "Nobel Ave 15, Aygun Mall, Baku", hours: "10:00 – 00:00", query: "CineMastercard Aygun Mall, Baku", chainLabel: "CineMastercard" },
+        "CinemaPlus Azerbaijan Cinema": { address: "Mammad Amin Rasulzadeh St, Azerbaijan Cinema, Baku", hours: "10:00 – 00:00", query: "CineMastercard Azerbaijan Cinema, Baku", chainLabel: "CineMastercard" },
+        "CinemaPlus Ganjlik Mall": { address: "Fatali Khan Khoyski Ave 38, Ganjlik Mall, Baku", hours: "10:00 – 00:00", query: "CineMastercard Ganjlik Mall, Baku", chainLabel: "CineMastercard" },
+        "CinemaPlus Bakıxanov Mall": { address: "Yaver Aliyev St 132, Bakixanov Mall, Bakikhanov", hours: "10:00 – 00:00", query: "CineMastercard Bakixanov Mall, Baku", chainLabel: "CineMastercard" }
       };
 
       var PLATFORMS = ["2D", "3D", "IMAX", "VIP", "4DX"];
@@ -2237,7 +2237,7 @@
           '<div class="venue-grid">' +
             BAKU_CINEMAS.map(function (branch) {
               var info = BRANCH_INFO[branch] || { address: branch + ", Baku", hours: "10:00 – 01:00" };
-              var chain = getCinemaForBranch(branch);
+              var chain = (info && info.chainLabel) || getCinemaForBranch(branch);
               var count = state.films.reduce(function (sum, f) {
                 return sum + (f.slots || []).filter(function (s) { return s.branch === branch; }).length;
               }, 0);

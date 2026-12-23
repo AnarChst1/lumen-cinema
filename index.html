@@ -960,6 +960,7 @@
     }
 
     @media (max-width: 768px) {
+      .nav-links { gap: 14px; font-size: 0.85rem; }
       .hero-inner { flex-direction: column; align-items: flex-start; padding: 28px 16px; gap: 18px; }
       .hero-poster-card { display: none; }
       .hero-banner { min-height: 320px; }
@@ -1314,7 +1315,16 @@
         var exact = list.filter(function (item) { return normalizeTitle(item.title) === target || normalizeTitle(item.original_title) === target; });
         if (exact.length) return exact[0];
         var plausible = list.filter(function (item) { return isPlausibleTitleMatch(film.t, item); });
-        return plausible.length ? plausible[0] : null;
+        if (plausible.length) return plausible[0];
+        // Alternate-title fallback: accept the top TMDB result with a poster if it shares a meaningful title token
+        var qTokens = String(film.t || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) {
+          return w.length > 2 && ["the", "and", "for", "with"].indexOf(w) < 0;
+        });
+        var overlap = list.filter(function (item) {
+          var blob = ((item.title || "") + " " + (item.original_title || "")).toLowerCase();
+          return qTokens.some(function (tok) { return blob.indexOf(tok) > -1; });
+        });
+        return overlap.length ? overlap[0] : (list.length ? list[0] : null);
       }
 
       function fetchOmdbFallback(title, year) {

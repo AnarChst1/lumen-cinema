@@ -32,7 +32,7 @@
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --shell-max: 1360px;
+      --shell-max: 1640px;
       --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -1354,7 +1354,7 @@
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
       var initialSession = load("lc_sb", null);
       var cachedLive = load("lc_cinema_live_v16", null);
-      var posterCache = load("lc_posters11", {});
+      var posterCache = Object.assign({}, load("lc_posters10", {}), load("lc_posters11", {}));
       var session = initialSession;
 
       var state = {
@@ -1952,8 +1952,8 @@
       function loadPosters() {
         var jobs = state.films.filter(function (f) {
           var c = posterCache[normalizeTitle(f.t) + "_" + f.y];
-          return !c || !c.checked;
-        }).slice(0, 24).map(function (f) {
+          return !c || !c.checked || !c.img || c.backdrop === undefined;
+        }).slice(0, 40).map(function (f) {
           var key = normalizeTitle(f.t) + "_" + f.y;
           return tmdbReq("/search/movie", "&include_adult=false&query=" + encodeURIComponent(f.t))
             .then(function (j) {
@@ -1973,9 +1973,10 @@
                 tmdbReq("/movie/" + m.id + "/translations").catch(function () { return null; })
               ]).then(function (tri) {
                 var det = tri[0], vid = tri[1], tr = tri[2];
-                var entry = { checked: true };
+                var entry = Object.assign({}, posterCache[key] || {}, { checked: true });
                 if (m.poster_path) { entry.img = "https://image.tmdb.org/t/p/w500" + m.poster_path; f.img = entry.img; }
-                if (m.backdrop_path) { entry.backdrop = "https://image.tmdb.org/t/p/w1280" + m.backdrop_path; f.backdrop = entry.backdrop; }
+                entry.backdrop = m.backdrop_path ? ("https://image.tmdb.org/t/p/w1280" + m.backdrop_path) : (entry.backdrop || "");
+                f.backdrop = entry.backdrop;
                 if (m.overview) { entry.d = m.overview; if (!f.d) f.d = m.overview; }
                 if (tr && Array.isArray(tr.translations)) {
                   var az = tr.translations.find(function (x) { return x.iso_639_1 === "az" && x.data && x.data.overview; });
@@ -1994,6 +1995,7 @@
         });
         if (!jobs.length) return;
         Promise.all(jobs).then(function () {
+          save("lc_posters10", posterCache);
           save("lc_posters11", posterCache);
           if (state.view === "home" || state.view === "film") render();
         });

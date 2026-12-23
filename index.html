@@ -848,7 +848,7 @@
       }
       .fc:hover { transform: none; }
       .fc > div:first-child { display: contents; }
-      .fc .poster { grid-column: 1; grid-row: 1 / span 5; width: 104px; min-height: 152px; font-size: 0.95rem; padding: 8px; border-radius: var(--radius-sm); }
+      .fc .poster { grid-column: 1; grid-row: 1 / span 4; width: 104px; min-height: 152px; font-size: 0.95rem; padding: 8px; border-radius: var(--radius-sm); }
       .fc .poster span { display: none; }
       .poster-badges { top: 6px; left: 6px; right: 6px; flex-direction: column; align-items: flex-start; gap: 4px; }
       .p-badge { font-size: 0.68rem; padding: 2px 6px; }
@@ -1093,6 +1093,7 @@
       var RIGHT = 6;
       var scheduleCache = {};
       var memoryStore = {};
+      var lastGuestColor = "";
       var guestMemory = {
         user: null,
         seats: {},
@@ -1174,6 +1175,9 @@
           fullName: "Full name",
           email: "Email",
           cardDemo: "Card payment (Demo)",
+          savedCardNote: "Demo card remembered for your account.",
+          saveCardHint: "Demo card info is remembered for registered accounts on future bookings.",
+          forgetCardBtn: "Remove saved card",
           cardNumber: "Card number",
           expiry: "Expiry",
           cvc: "CVC",
@@ -1328,6 +1332,9 @@
           fullName: "Ad və soyad",
           email: "E-poçt",
           cardDemo: "Kartla ödəniş (Demo)",
+          savedCardNote: "Demo kartınız hesabınızda yadda saxlanılıb.",
+          saveCardHint: "Qeydiyyatdan keçmiş hesablar üçün demo kart məlumatları yadda saxlanılır.",
+          forgetCardBtn: "Yadda saxlanan kartı sil",
           cardNumber: "Kart nömrəsi",
           expiry: "Bitmə tarixi",
           cvc: "CVC",
@@ -1482,6 +1489,9 @@
           fullName: "Имя и фамилия",
           email: "Email",
           cardDemo: "Оплата картой (Демо)",
+          savedCardNote: "Демо-карта сохранена для вашего аккаунта.",
+          saveCardHint: "Данные демо-карты запоминаются для зарегистрированных аккаунтов.",
+          forgetCardBtn: "Удалить сохранённую карту",
           cardNumber: "Номер карты",
           expiry: "Срок действия",
           cvc: "CVC",
@@ -1919,6 +1929,52 @@
         }).catch(function () {});
       }
 
+      function formatCardNumber(raw) {
+        var digits = String(raw || "").replace(/\D/g, "").slice(0, 16);
+        return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+      }
+
+      function getSavedCardData(userObj) {
+        if (!userObj || userObj.isGuest) return null;
+        var cards = load("lc_saved_cards", {});
+        var entry = cards[userObj.id];
+        return (entry && entry.cn) ? entry : null;
+      }
+
+      function setSavedCardData(userObj, cardObj) {
+        if (!userObj || userObj.isGuest) return;
+        var cards = load("lc_saved_cards", {});
+        if (cardObj && cardObj.cn) {
+          cards[userObj.id] = {
+            cn: String(cardObj.cn || "").replace(/\D/g, "").slice(0, 16),
+            ex: String(cardObj.ex || "").slice(0, 5),
+            cv: String(cardObj.cv || "").replace(/\D/g, "").slice(0, 3)
+          };
+        } else {
+          delete cards[userObj.id];
+        }
+        save("lc_saved_cards", cards);
+      }
+
+      function syncSavedCardFromAuthUser(authUser) {
+        if (!authUser || !authUser.id) return;
+        var metaCard = authUser.user_metadata && authUser.user_metadata.saved_card;
+        if (metaCard && metaCard.cn) {
+          setSavedCardData({ id: authUser.id, isGuest: false }, metaCard);
+        }
+      }
+
+      function saveCardToSupabase(cardObj) {
+        if (!session || !session.access_token || isGuestUser()) return Promise.resolve();
+        return refreshSessionIfNeeded().then(function () {
+          return supabaseRequest("/auth/v1/user", {
+            method: "PUT",
+            tok: session.access_token,
+            body: { data: { saved_card: cardObj || null } }
+          });
+        }).catch(function () {});
+      }
+
       function getUserInitial(nameStr) {
         var clean = String(nameStr || "?").trim();
         if (!clean) return "?";
@@ -1936,7 +1992,7 @@
       function renderUserAvatar(userObj, large) {
         var displayName = isGuestUser() ? t("guestName") : ((userObj && userObj.name) || "User");
         var imgSrc = getUserAvatarData(userObj);
-        var bg = getAvatarBgColor((userObj && (userObj.id || userObj.name)) || displayName);
+        var bg = (userObj && userObj.avatarColor) || getAvatarBgColor((userObj && (userObj.id || userObj.name)) || displayName);
         var initial = getUserInitial(displayName);
         var cls = "pfp-avatar" + (large ? " lg" : "");
         if (imgSrc) {
@@ -1967,11 +2023,25 @@
         }
       }
 
+      function pickNextGuestColor() {
+        var pool = AVATAR_COLORS.filter(function (c) { return c !== lastGuestColor; });
+        var chosen = pool[Math.floor(Math.random() * pool.length)] || AVATAR_COLORS[0];
+        lastGuestColor = chosen;
+        return chosen;
+      }
+
       function enterGuestMode() {
-        var guestObj = { id: "guest-" + Math.random().toString(36).slice(2, 10), name: t("guestName"), isGuest: true };
+        var guestObj = {
+          id: "guest-" + Math.random().toString(36).slice(2, 10),
+          name: t("guestName"),
+          isGuest: true,
+          avatarColor: pickNextGuestColor()
+        };
         session = null;
         save("lc_sb", null);
         guestMemory.user = guestObj;
+        guestMemory.seats = {};
+        guestMemory.tickets = [];
         state.user = guestObj;
         var next = state.nextView || "home";
         state.nextView = null;
@@ -1980,6 +2050,7 @@
 
       function buildSession(json) {
         syncAvatarFromAuthUser(json.user);
+        syncSavedCardFromAuthUser(json.user);
         return {
           access_token: json.access_token,
           refresh_token: json.refresh_token,
@@ -3010,17 +3081,11 @@
         '<div class="grid">' +
           shownFilms.map(function (f, idx) {
             var previewSlots = getShowtimes(f, 0).slice(0, 3);
-            var langs = getFilmLanguages(f);
-            var plats = getFilmPlatforms(f);
             return '<button class="fc" style="--stagger:' + Math.min(idx, 12) + '" data-film="' + esc(f.id) + '">' +
               '<div>' +
                 renderPoster(f, true) +
                 '<b>' + esc(getFilmDisplayTitle(f)) + '</b>' +
                 '<small>' + esc(f.g.map(translateGenre).join(", ")) + ' • ' + esc(formatRuntime(f.len)) + '</small>' +
-                '<div class="lang-row">' +
-                  plats.map(function (pl) { return '<span class="plat-tag">' + esc(displayPlatform(pl)) + '</span>'; }).join("") +
-                  langs.slice(0, 3).map(function (lg) { return '<span class="lang-tag">' + esc(displayLang(lg)) + '</span>'; }).join("") +
-                '</div>' +
               '</div>' +
               '<div class="card-slots">' +
                 previewSlots.map(function (sl) {
@@ -3288,6 +3353,11 @@
               '<label for="nm">' + esc(t("fullName")) + '</label><input id="nm" autocomplete="name">' +
               (guest ? '' : '<label for="em">' + esc(t("email")) + '</label><input id="em" type="email" autocomplete="email">') +
               '<h3 style="margin-top:22px">' + esc(t("cardDemo")) + '</h3>' +
+              (!guest
+                ? (getSavedCardData(state.user)
+                  ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 8px"><small class="ok" style="font-size:0.84rem">' + esc(t("savedCardNote")) + '</small><button type="button" class="btn alt sm" id="forgetCardBtn">' + esc(t("forgetCardBtn")) + '</button></div>'
+                  : '<p class="mut" style="font-size:0.84rem;margin:6px 0 8px">' + esc(t("saveCardHint")) + '</p>')
+                : '') +
               '<label for="cn">' + esc(t("cardNumber")) + '</label><input id="cn" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="off">' +
               '<div class="f2">' +
                 '<div><label for="ex">' + esc(t("expiry")) + '</label><input id="ex" placeholder="MM/YY" maxlength="5" autocomplete="off"></div>' +
@@ -3423,6 +3493,7 @@
         history.replaceState(null, "", location.pathname + location.search);
         return supabaseRequest("/auth/v1/user", { tok: params.access_token }).then(function (u) {
           syncAvatarFromAuthUser(u);
+          syncSavedCardFromAuthUser(u);
           setSession({
             access_token: params.access_token, refresh_token: params.refresh_token,
             expires_at: +params.expires_at || Math.floor(Date.now() / 1000) + (+params.expires_in || 3600),
@@ -3435,7 +3506,9 @@
       function startAfterAuth() { var next = state.nextView || "home"; state.nextView = null; go(next); }
 
       function logout() {
-        session = null; save("lc_sb", null); guestMemory.user = null; state.user = null;
+        session = null; save("lc_sb", null);
+        guestMemory.user = null; guestMemory.seats = {}; guestMemory.tickets = [];
+        state.user = null;
         stopTimer(); state.seats = []; go("home");
       }
 
@@ -3506,6 +3579,17 @@
           document.getElementById("nm").value = isGuestUser() ? t("guestName") : state.user.name;
           var emInput = document.getElementById("em");
           if (emInput && !isGuestUser()) emInput.value = state.user.email || "";
+          if (!isGuestUser()) {
+            var savedCard = getSavedCardData(state.user);
+            if (savedCard) {
+              var cnEl = document.getElementById("cn");
+              var exEl = document.getElementById("ex");
+              var cvEl = document.getElementById("cv");
+              if (cnEl) cnEl.value = formatCardNumber(savedCard.cn);
+              if (exEl) exEl.value = savedCard.ex || "";
+              if (cvEl) cvEl.value = savedCard.cv || "";
+            }
+          }
         }
       }
 
@@ -3554,6 +3638,10 @@
           guestMemory.tickets.unshift(guestTicket);
           state.lastTicket = guestTicket; state.seats = []; go("done"); return;
         }
+
+        var savedCardPayload = { cn: cn, ex: ex, cv: cv };
+        setSavedCardData(state.user, savedCardPayload);
+        saveCardToSupabase(savedCardPayload);
 
         var uid = state.user.id;
         refreshSessionIfNeeded().then(function () {
@@ -3667,6 +3755,11 @@
               return supabaseRequest("/rest/v1/booked_seats?" + seatQuery(ticket.key, ticket.seats), { method: "DELETE" });
             }).then(loadTickets).catch(function (err) { alert(err.message); });
           })(ds.cancel);
+        }
+        else if (btn.id === "forgetCardBtn") {
+          setSavedCardData(state.user, null);
+          saveCardToSupabase(null);
+          render();
         }
         else if (btn.id === "paybtn") { handlePayment(); }
         else if (ds.go) { go(ds.go); }

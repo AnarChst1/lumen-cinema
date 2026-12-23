@@ -213,11 +213,11 @@
       position: relative;
       width: 100vw;
       margin-left: calc(50% - 50vw);
-      min-height: clamp(360px, 52vh, 520px);
+      min-height: clamp(460px, 66vh, 640px);
       display: flex;
       align-items: flex-end;
       overflow: hidden;
-      background: #141414;
+      background: #121212;
       margin-bottom: 30px;
     }
     .hero-bg {
@@ -226,15 +226,19 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 22%;
-      filter: brightness(0.68);
+      object-position: center center;
+      filter: brightness(0.58) blur(0px);
+    }
+    .hero-bg.soft-bg {
+      filter: brightness(0.42) blur(14px);
+      transform: scale(1.06);
     }
     .hero-scrim {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(to top, var(--bg) 0%, rgba(38, 38, 38, 0.72) 28%, rgba(20, 20, 20, 0.22) 68%, rgba(20, 20, 20, 0.52) 100%),
-        linear-gradient(to right, rgba(20, 20, 20, 0.86) 0%, rgba(20, 20, 20, 0.35) 55%, transparent 100%);
+        linear-gradient(to top, var(--bg) 0%, rgba(38, 38, 38, 0.68) 26%, rgba(18, 18, 18, 0.25) 68%, rgba(18, 18, 18, 0.5) 100%),
+        linear-gradient(to right, rgba(16, 16, 16, 0.88) 0%, rgba(16, 16, 16, 0.42) 55%, rgba(16, 16, 16, 0.18) 100%);
     }
     .hero-inner {
       position: relative;
@@ -242,11 +246,24 @@
       max-width: var(--shell-max);
       width: 100%;
       margin: 0 auto;
-      padding: 40px clamp(16px, 3vw, 32px) 44px;
+      padding: 46px clamp(16px, 3vw, 32px) 48px;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
     }
+    .hero-copy { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .hero-poster-card {
+      width: clamp(170px, 16vw, 230px);
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: block;
+    }
+    .hero-poster-card img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
     .hero-kicker {
       display: inline-flex;
       align-items: center;
@@ -391,6 +408,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center top;
       transition: transform 0.5s var(--ease);
     }
     .movie-card:hover img { transform: scale(1.05); }
@@ -942,6 +960,7 @@
     }
 
     @media (max-width: 768px) {
+      .hero-poster-card { display: none; }
       .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .underline-filters { grid-template-columns: 1fr 1fr; gap: 14px; }
       .detail-top { grid-template-columns: 1fr; }
@@ -1085,7 +1104,7 @@
           filterLang: "Language", filterCinema: "Cinema / Branch", filterFormat: "Format", filterDate: "Date",
           allLanguages: "All Languages", allCinemas: "All Cinemas", allFormats: "All Formats",
           today: "Today", tomorrow: "Tomorrow", allDates: "All Dates",
-          presale: "Pre-sale", featuredBadge: "Featured • Baku Cinemas",
+          presale: "Pre-sale", featuredBadge: "★ Most Wanted • Baku Cinemas",
           bookTickets: "Buy Ticket", watchTrailer: "Watch Trailer",
           refresh: "Refresh", syncing: "Syncing live Baku schedule…",
           livePark: "Live schedule", liveTmdb: "TMDB Now Playing", cached: "Cached schedule",
@@ -1140,7 +1159,7 @@
           filterLang: "Dil", filterCinema: "Kinoteatr / Filial", filterFormat: "Format", filterDate: "Tarix",
           allLanguages: "Bütün Dillər", allCinemas: "Bütün Kinoteatrlar", allFormats: "Bütün Formatlar",
           today: "Bu gün", tomorrow: "Sabah", allDates: "Bütün Tarixlər",
-          presale: "Öncədən satış", featuredBadge: "Seçilmiş • Bakı Kinoteatrları",
+          presale: "Öncədən satış", featuredBadge: "★ Ən Çox Gözlənilən • Bakı Kinoteatrları",
           bookTickets: "Bilet Al", watchTrailer: "Treyler",
           refresh: "Yenilə", syncing: "Canlı Bakı cədvəli sinxronlaşdırılır…",
           livePark: "Canlı cədvəl", liveTmdb: "TMDB Ekranda", cached: "Keşlənmiş cədvəl",
@@ -1195,7 +1214,7 @@
           filterLang: "Язык", filterCinema: "Кинотеатр / Филиал", filterFormat: "Формат", filterDate: "Дата",
           allLanguages: "Все языки", allCinemas: "Все кинотеатры", allFormats: "Все форматы",
           today: "Сегодня", tomorrow: "Завтра", allDates: "Все даты",
-          presale: "Предпродажа", featuredBadge: "Премьера • Кинотеатры Баку",
+          presale: "Предпродажа", featuredBadge: "★ Главная премьера • Кинотеатры Баку",
           bookTickets: "Купить билет", watchTrailer: "Трейлер",
           refresh: "Обновить", syncing: "Синхронизация расписания Баку…",
           livePark: "Онлайн-расписание", liveTmdb: "TMDB в прокате", cached: "Сохранённое расписание",
@@ -2121,8 +2140,27 @@
           return true;
         });
 
-        var featured = state.films.find(function (f) { return f.backdrop; }) || state.films[0];
+        var MOST_WANTED_RE = [
+          { re: /avengers:\s*doomsday/i, b: 1000 },
+          { re: /dune:\s*part\s*three|dune\s*3/i, b: 980 },
+          { re: /hunger\s*games.*sunrise/i, b: 920 },
+          { re: /jumanji.*open\s*world/i, b: 890 },
+          { re: /project\s*hail\s*mary/i, b: 870 },
+          { re: /violent\s*night\s*2/i, b: 840 },
+          { re: /angry\s*birds\s*movie\s*3/i, b: 810 }
+        ];
+        function demandScore(f) {
+          var s = Number(f.popularity || 0);
+          for (var i = 0; i < MOST_WANTED_RE.length; i++) {
+            if (MOST_WANTED_RE[i].re.test(f.t)) { s += MOST_WANTED_RE[i].b; break; }
+          }
+          if ((f.slots || []).some(function (x) { return x.format === "IMAX" || x.format === "VIP"; })) s += 45;
+          return s;
+        }
+        var featured = state.films.slice().sort(function (a, b) { return demandScore(b) - demandScore(a); })[0];
+        var hasWideBackdrop = !!(featured && featured.backdrop);
         var heroBg = (featured && (featured.backdrop || featured.img)) || "";
+        var heroPoster = (featured && (featured.img || makeFallbackPoster(featured.t, featured.a, featured.b))) || "";
         var statusLabel = state.scheduleMode === "live-park"
           ? t("livePark") + " • " + state.scheduleCount + " " + t("filmsWord")
           : state.scheduleMode === "live-tmdb"
@@ -2163,16 +2201,19 @@
         }
 
         return '<section class="hero-banner">' +
-            (heroBg ? '<img class="hero-bg" src="' + esc(heroBg) + '" alt="">' : '') +
+            (heroBg ? '<img class="hero-bg' + (hasWideBackdrop ? '' : ' soft-bg') + '" src="' + esc(heroBg) + '" alt="">' : '') +
             '<div class="hero-scrim"></div>' +
             '<div class="hero-inner">' +
-              '<span class="hero-kicker">' + esc(featured.isPresale ? t("presale") : t("featuredBadge")) + '</span>' +
-              '<h1 class="hero-title">' + esc(featured.t) + '</h1>' +
-              '<p class="hero-sub">' + esc(getSynopsis(featured)) + '</p>' +
-              '<div class="hero-meta-row"><span>' + esc(featured.g.slice(0, 3).map(translateGenre).join(" • ")) + '</span><span>' + esc(featured.len) + '</span><span>' + esc(featured.r) + '</span></div>' +
-              '<div class="hero-actions">' +
-                '<button class="btn" data-film="' + esc(featured.id) + '">' + esc(t("bookTickets")) + '</button>' +
+              '<div class="hero-copy">' +
+                '<span class="hero-kicker">' + esc(featured.isPresale ? t("presale") : t("featuredBadge")) + '</span>' +
+                '<h1 class="hero-title">' + esc(featured.t) + '</h1>' +
+                '<p class="hero-sub">' + esc(getSynopsis(featured)) + '</p>' +
+                '<div class="hero-meta-row"><span>' + esc(featured.g.slice(0, 3).map(translateGenre).join(" • ")) + '</span><span>' + esc(featured.len) + '</span><span>' + esc(featured.r) + '</span></div>' +
+                '<div class="hero-actions">' +
+                  '<button class="btn" data-film="' + esc(featured.id) + '">' + esc(t("bookTickets")) + '</button>' +
+                '</div>' +
               '</div>' +
+              (heroPoster ? '<button class="hero-poster-card" data-film="' + esc(featured.id) + '" aria-label="' + esc(featured.t) + '"><img src="' + esc(heroPoster) + '" alt="' + esc(featured.t) + '"></button>' : '') +
             '</div>' +
           '</section>' +
           '<div class="catalog-top">' +
@@ -2193,7 +2234,7 @@
               }).join("") +
             '</select></div>' +
             '<div class="uf-field"><select id="fFormat" aria-label="' + esc(t("filterFormat")) + '"><option value="All">' + esc(t("allFormats")) + '</option>' + PLATFORMS.map(function (p) { return '<option value="' + esc(p) + '"' + (state.filterFormat === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join("") + '</select></div>' +
-            '<div class="uf-field"><select id="fDate" aria-label="' + esc(t("filterDate")) + '"><option value="All">' + esc(t("allDates")) + '</option>' + dates.slice(1).map(function (d) { return '<option value="' + esc(d) + '"' + (state.filterDate === d ? ' selected' : '') + '>' + esc(formatDateLabel(d).text) + '</option>'; }).join("") + '</select></div>' +
+            '<div class="uf-field"><select id="fDate" aria-label="' + esc(t("filterDate")) + '"><option value="All"' + (state.filterDate === "All" ? ' selected' : '') + '>' + esc(t("allDates")) + '</option>' + dates.slice(1).filter(Boolean).map(function (d) { var lb = formatDateLabel(d); return '<option value="' + esc(d) + '"' + (state.filterDate === d ? ' selected' : '') + '>' + esc((lb && lb.text) || d) + '</option>'; }).join("") + '</select></div>' +
           '</div>' +
           contentHtml;
       }

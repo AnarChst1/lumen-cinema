@@ -55,6 +55,13 @@ async function runParkScraper() {
     "Accept-Language": "en-US,en;q=0.9,az;q=0.8,ru;q=0.7"
   };
 
+  // Main catalog pages expose pre-sale ("Öncədən satış" / "Pre-sale") & coming-soon titles alongside now-showing films.
+  const parkCatalogSources = [
+    { cinema: "Park Cinema", branch: "", source: "park-catalog", url: "https://new.parkcinema.az/en" },
+    { cinema: "Park Cinema", branch: "", source: "park-catalog", url: "https://new.parkcinema.az/az" }
+  ];
+
+  // Branch pages expose live per-hall showtimes.
   const parkSources = [
     { cinema: "Park Cinema", branch: "Park Bulvar", source: "park", url: "https://new.parkcinema.az/en/cinemas/675aea0a2acad3103ea740db" },
     { cinema: "Park Cinema", branch: "Flame Towers", source: "park", url: "https://new.parkcinema.az/en/cinemas/675aea152acad3103ea749e6" },
@@ -64,13 +71,13 @@ async function runParkScraper() {
 
   async function fetchPage(src) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 5500);
     try {
       const res = await fetch(src.url, { headers, signal: controller.signal });
       const html = res.ok ? await res.text() : "";
-      const enrichedHtml = html
+      const enrichedHtml = html && src.source === "park"
         ? `${html}\n<!-- price-hint: ${extractPriceFromText(html, src.branch)} AZN -->`
-        : "";
+        : html;
       return {
         cinema: src.cinema,
         branch: src.branch,
@@ -93,7 +100,10 @@ async function runParkScraper() {
     }
   }
 
-  const parkPages = await Promise.all(parkSources.map(fetchPage));
+  const [catalogPages, parkPages] = await Promise.all([
+    Promise.all(parkCatalogSources.map(fetchPage)),
+    Promise.all(parkSources.map(fetchPage))
+  ]);
 
   const kinoDirectoryUrl = "https://az.kinoafisha.info/en/cinema/";
   const kinoMoviesIndexUrl = "https://az.kinoafisha.info/en/baku/movies/";
@@ -161,7 +171,7 @@ async function runParkScraper() {
     url
   })));
 
-  const pages = parkPages.concat([directoryPage], kinoMoviePages);
+  const pages = catalogPages.concat(parkPages, [directoryPage], kinoMoviePages);
 
   return new Response(
     JSON.stringify({

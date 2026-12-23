@@ -1438,6 +1438,10 @@
         return "";
       }
       function getBranchLabel(b) { return String(b || "").replace(/^CinemaPlus\s+/, ""); }
+      function getBranchAddress(b) {
+        var info = BRANCH_INFO[canonicalBranchName(b)];
+        return info ? info.address : (b + ", Baku");
+      }
       function getMapsUrl(b) {
         var info = BRANCH_INFO[canonicalBranchName(b)];
         return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(info ? info.query : (b + ", Baku"));
@@ -2311,7 +2315,7 @@
             ? '<div class="showtime-rows">' + daySlots.map(function (s, idx) {
                 return '<div class="st-row">' +
                   '<div class="st-time">' + esc(s.time) + '</div>' +
-                  '<div class="st-venue">' + esc(getBranchLabel(s.branch)) + ' | ' + esc(s.hall) + '<small><a href="' + esc(getMapsUrl(s.branch)) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(s.branch) + '</a></small></div>' +
+                  '<div class="st-venue">' + esc(getBranchLabel(s.branch)) + ' | ' + esc(s.hall) + '<small><a href="' + esc(getMapsUrl(s.branch)) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(getBranchAddress(s.branch)) + '</a></small></div>' +
                   '<div class="st-fmt">' + esc(s.format) + '</div>' +
                   '<div class="st-lang-box">' + esc(normalizeLangLabel(s.lang)) + '</div>' +
                   '<div class="st-price">' + s.price + ' AZN</div>' +
@@ -2333,6 +2337,7 @@
               '<p><b>' + esc(s.format) + '</b> • ' + esc(normalizeLangLabel(s.lang)) + '</p>' +
               '<p>📅 ' + esc(formatDateLabel(s.date).text) + ' &nbsp; 🕒 ' + esc(s.time) + '</p>' +
               '<p>' + esc(s.cinema) + ' / ' + esc(getBranchLabel(s.branch)) + ' — ' + esc(s.hall) + '</p>' +
+              '<p><a href="' + esc(getMapsUrl(s.branch)) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(getBranchAddress(s.branch)) + '</a></p>' +
               '<p class="mut">' + esc(t("duration")) + ': ' + esc(f.len) + '</p>' +
             '</div>' +
           '</div>' +
@@ -2396,6 +2401,7 @@
             '<aside class="summary-card">' +
               '<h3>' + esc(state.film.t) + '</h3>' +
               '<p>' + esc(state.slot.cinema) + ' / ' + esc(getBranchLabel(state.slot.branch)) + '</p>' +
+              '<p><a href="' + esc(getMapsUrl(state.slot.branch)) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(getBranchAddress(state.slot.branch)) + '</a></p>' +
               '<p>' + esc(formatDateLabel(state.slot.date).text) + ' • ' + esc(state.slot.time) + ' • ' + esc(state.slot.hall) + '</p>' +
               '<p>' + esc(t("seatsWord")) + ': <b>' + esc(state.seats.join(", ")) + '</b> (' + esc(state.ticketType) + ')</p>' +
               '<div class="summary-total"><span>' + esc(t("total")) + '</span><span>' + orderTotal() + ' AZN</span></div>' +

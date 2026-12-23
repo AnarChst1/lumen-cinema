@@ -896,7 +896,7 @@
       margin: 0 auto;
       padding: 40px clamp(16px, 3vw, 32px) 28px;
       display: grid;
-      grid-template-columns: 1.35fr 0.85fr 0.9fr 1.25fr auto;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
       gap: 28px;
       align-items: start;
     }
@@ -1017,16 +1017,6 @@
         <button data-go="contact" id="f-contact">Contact</button>
         <button data-go="terms" id="f-terms">Terms</button>
         <button data-go="privacy" id="f-privacy">Privacy Policy</button>
-      </div>
-      <div>
-        <div class="footer-social-title" id="f-follow">Follow us</div>
-        <div class="social-row">
-          <button class="social-btn" data-go="contact" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></button>
-          <button class="social-btn" data-go="contact" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7v3h3v6h3v-6h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg></button>
-          <button class="social-btn" data-go="contact" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg></button>
-          <button class="social-btn" data-go="contact" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 4L3 11l6 2 2 6 3-4 5 4 2-15z"/></svg></button>
-          <button class="social-btn" data-go="contact" aria-label="TikTok"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3h-3v11a2.5 2.5 0 1 1-2-2.4V8.5A5.5 5.5 0 1 0 16 14V8.5a6 6 0 0 0 3.5 1.2V6.8A3.5 3.5 0 0 1 16 3z"/></svg></button>
-        </div>
       </div>
       <div>
         <span class="pay-badge" title="Demo payment only">VISA</span>
@@ -2218,7 +2208,7 @@
           '<div class="faq-list">' +
             '<div class="faq-item"><h3>Is this a real cinema booking site?</h3><p>No — Lumen Cinema is a final project homework demo built with GitHub, Cloudflare Workers, Supabase, and EmailJS. No real money is charged.</p></div>' +
             '<div class="faq-item"><h3>How does Guest Mode work?</h3><p>Guest Mode creates a disposable temporary session every time. It does not save card details, email addresses, or profile pictures, and resets seats/tickets when you exit.</p></div>' +
-            '<div class="faq-item"><h3>Why does checkout remember my demo card?</h3><p>For registered accounts only, the demo card fields are remembered in localStorage and your Supabase user metadata so you can test repeat bookings faster. Click <b>Remove saved card</b> anytime to clear it.</p></div>' +
+            '<div class="faq-item"><h3>Why does checkout remember my demo card?</h3><p>Yes, it <b>is</b> saved to your Supabase account (<code>user_metadata</code>) for registered users—and also cached locally in your browser so checkout prefills immediately across reloads and devices. Guest Mode never saves it. Click <b>Remove saved card</b> anytime to delete it from both.</p></div>' +
             '<div class="faq-item"><h3>Where do movies and trailers come from?</h3><p>Live Baku cinema schedules and pre-sale listings are fetched via the Cloudflare Worker, and posters, synopses, and official trailers come from TMDB (with OMDb fallback).</p></div>' +
           '</div>';
       }
@@ -2554,7 +2544,6 @@
         document.getElementById("f-contact").textContent = t("contact");
         document.getElementById("f-terms").textContent = t("terms");
         document.getElementById("f-privacy").textContent = t("privacy");
-        document.getElementById("f-follow").textContent = t("followUs");
         document.getElementById("footerCred").textContent = t("footerCred");
         ["en", "az", "ru"].forEach(function (c) {
           var b = document.querySelector('#langSwitch button[data-lang="' + c + '"]');

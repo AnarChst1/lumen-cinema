@@ -1211,7 +1211,7 @@
       var initialLang = load("lc_ui_lang", "en");
       if (["en", "az", "ru"].indexOf(initialLang) < 0) initialLang = "en";
       var initialSession = load("lc_sb", null);
-      var cachedLive = load("lc_cinema_live_v15", null);
+      var cachedLive = load("lc_cinema_live_v16", null);
       var posterCache = load("lc_posters10", {});
       var session = initialSession;
 
@@ -1554,7 +1554,7 @@
         function upsert(title, info) {
           var clean = String(title || "").replace(/\s+/g, " ").trim();
           if (!clean || clean.length < 2 || clean.length > 90) return null;
-          if (/^(park cinema|schedule|cinemas|campaigns|imax|laser|vip|about|contact|login|register|az|ru|en|today|tomorrow|all|buy ticket|bilet al|hamısı|tezliklə|cədvəl|aksiyalar|faq|əlaqə|profil|kinoteatrlar)$/i.test(clean)) return null;
+          if (/^(park cinema|schedule|cinemas|campaigns|imax|laser|vip|about|contact|login|register|az|ru|en|today|tomorrow|all|buy ticket|bilet al|hamısı|tezliklə|cədvəl|aksiyalar|faq|əlaqə|profil|kinoteatrlar|hero|banner|trailer|more|details|slider)$/i.test(clean)) return null;
           var k = normalizeTitle(clean) || clean.toLowerCase();
           if (!byTitle[k]) {
             byTitle[k] = { title: clean, year: new Date().getFullYear(), genres: [], rating: "12+", parkPoster: "", synopsis: "", releaseDate: "", isPresale: false, slots: [] };
@@ -1637,23 +1637,25 @@
           } else { idx = mPos + 8; }
         }
 
-        // 2. Also scrape catalog HTML cards (<a href="/.../movie/...">) for pre-sale & upcoming films
+        // 2. Also scrape catalog HTML cards (<a href="/.../movie/...">) for genuine pre-sale & upcoming films
         if (isCatalog) {
           var doc = new DOMParser().parseFromString(html, "text/html");
           doc.querySelectorAll('a[href*="/movie/"]').forEach(function (a) {
             var href = a.getAttribute("href") || "";
             if (/seat-selection/i.test(href)) return;
+            var img = a.querySelector("img");
+            var imgSrc = img ? resolveUrl(img.getAttribute("src") || img.getAttribute("data-src") || "", sourceUrl) : "";
+            if (!imgSrc) return;
             var txt = String(a.textContent || "").replace(/\s+/g, " ").trim();
             var hEl = a.querySelector("h2, h3, h4, strong, b, p");
             var title = (hEl && hEl.textContent) ? hEl.textContent.replace(/\s+/g, " ").trim() : "";
-            var img = a.querySelector("img");
-            var imgSrc = img ? resolveUrl(img.getAttribute("src") || img.getAttribute("data-src") || "", sourceUrl) : "";
             if (!title && img && img.getAttribute("alt")) title = img.getAttribute("alt").trim();
             title = title.replace(/^(öncədən satış|pre-?sale|tezliklə|coming soon)\s*/i, "").trim();
             if (!title) return;
             var rel = parseDateToIso(txt);
             var ageM = txt.match(/\b(0|6|12|16|18)\+\b/);
             var isPre = /öncədən satış|pre-?sale|tezliklə|coming soon/i.test(txt) || (rel && rel > todayKey(0));
+            if (!isPre && !rel) return;
             upsert(title, {
               parkPoster: imgSrc,
               releaseDate: rel,
@@ -1661,18 +1663,6 @@
               isPresale: isPre
             });
           });
-        }
-
-        // 3. Also scan raw __next_f JSON for standalone movie cards with releaseDate/poster/ageLimit
-        if (isCatalog && joined) {
-          var cardRe = /"name"\s*:\s*"([^"]{2,75})"[^{}]{0,400}?"(?:posterUrl|image|poster)"\s*:\s*"([^"]+)"/g;
-          var cm;
-          while ((cm = cardRe.exec(joined)) !== null) {
-            var windowStr = joined.slice(cm.index, Math.min(joined.length, cm.index + 650));
-            var rDate = parseDateToIso(windowStr);
-            var isP = /preSale|presale|pre_sale|UPCOMING|COMING/i.test(windowStr) || (rDate && rDate > todayKey(0));
-            upsert(cm[1], { parkPoster: resolveUrl(cm[2], sourceUrl), releaseDate: rDate, isPresale: isP });
-          }
         }
 
         return order;
@@ -1871,9 +1861,13 @@
             if (p.source === "kinoafisha") return parseKinoafishaHtml(p.html);
             return parseParkHtml(p.html, p.branch || "", p.url || "", p.source === "park-catalog");
           });
-          var merged = mergeMovies(lists);
+          var today = todayKey(0);
+          var merged = mergeMovies(lists).filter(function (mv) {
+            if (mv.slots && mv.slots.length > 0) return true;
+            return !!(mv.isPresale && mv.releaseDate && mv.releaseDate > today);
+          });
           if (!merged.length) throw new Error("Empty schedule");
-          save("lc_cinema_live_v15", { fetchedAt: Date.now(), films: merged });
+          save("lc_cinema_live_v16", { fetchedAt: Date.now(), films: merged });
           state.films = merged.map(normalizeFilm);
           state.loadingSchedule = false;
           state.isLive = true;
